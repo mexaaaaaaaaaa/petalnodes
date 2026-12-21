@@ -39,7 +39,7 @@ const SheetContent = React.forwardRef<
     >
       <DialogPrimitive.Close
         aria-label="Close navigation menu"
-        className="absolute right-4 top-4 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink/20 bg-white/60 text-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-blossom-400"
+        className="absolute right-4 top-4 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink/20 bg-white/60 text-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-blossom-400"
       >
         <X className="h-5 w-5" />
       </DialogPrimitive.Close>

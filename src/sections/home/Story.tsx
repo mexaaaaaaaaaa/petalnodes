@@ -102,7 +102,7 @@ function StoryInteractive() {
           <div
             key={i}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-opacity duration-700"
+            className="pointer-events-none absolute inset-0 hidden transition-opacity duration-700 lg:block"
             style={{ background: tint, opacity: active === i ? 1 : 0 }}
           />
         ))}
@@ -126,28 +126,28 @@ function StoryInteractive() {
           ))}
         </div>
 
-        <div aria-hidden="true" className="relative z-10 mx-auto -mb-2 mt-16 w-52 shrink-0 sm:w-60 lg:hidden">
+        <div aria-hidden="true" className="relative z-10 mx-auto -mb-4 mt-20 w-72 max-w-[82vw] shrink-0 sm:w-80 lg:hidden">
           <div className="island-bob">
             <AtlasIsland progress={progress} className="w-full" />
           </div>
         </div>
-        <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 px-5 pb-20 pt-4 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-20">
+        <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-start bg-[#f7f1e5] px-5 pb-16 pt-2 sm:px-8 lg:items-center lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-20">
           {/* Chapter panels */}
-          <div className="relative min-h-[24rem] sm:min-h-[26rem] lg:min-h-[30rem]">
+          <div className="relative min-h-[26rem] sm:min-h-[28rem] lg:min-h-[30rem]">
             {chapters.map((ch, i) => {
               const d = progress * count - i;
-              const opacity = clamp01(1 - Math.abs(d) * 1.7);
+              const opacity = clamp01(1 - Math.abs(d) * 1.15);
               const isActive = i === active;
               return (
                 <article
                   key={ch.id}
                   id={`chapter-${ch.id}`}
                   aria-hidden={!isActive}
-                  className="absolute inset-0 flex flex-col justify-center"
+                  className="absolute inset-0 flex flex-col justify-start pt-3 lg:justify-center lg:pt-0"
                   style={{
                     opacity,
                     transform: `translateY(${(-d * 44).toFixed(1)}px)`,
-                    clipPath: `inset(${d < 0 ? Math.min(100, -d * 130) : 0}% 0 0 0)`,
+                    clipPath: `inset(${d < 0 ? Math.min(60, -d * 70) : 0}% 0 0 0)`,
                     pointerEvents: isActive && opacity > 0.6 ? "auto" : "none",
                     visibility: opacity <= 0.01 ? "hidden" : "visible",
                   }}
@@ -159,7 +159,7 @@ function StoryInteractive() {
                     {ch.kicker ?? ch.eyebrow ?? ch.vineLabel}
                   </p>
                   {i === 0 ? (
-                    <h1 className="font-display-tight mt-5 max-w-2xl text-[12vw] text-ink sm:text-7xl lg:text-[5.4rem]">
+                    <h1 className="font-display-tight mt-5 max-w-2xl text-[11vw] text-ink sm:text-7xl lg:text-[5.4rem]">
                       <span className="line-mask" style={{ "--rise-delay": 0 } as React.CSSProperties}>
                         <span>Plant a seed.</span>
                       </span>
@@ -173,16 +173,16 @@ function StoryInteractive() {
                       </span>
                     </h1>
                   ) : (
-                    <h2 className="font-display-tight mt-5 max-w-2xl text-[10.5vw] text-ink sm:text-6xl lg:text-[4.2rem]">
+                    <h2 className="font-display-tight mt-5 max-w-2xl text-[9.5vw] text-ink sm:text-6xl lg:text-[4.2rem]">
                       {ch.heading}
                     </h2>
                   )}
-                  <p className="mt-4 max-w-xl text-base sm:mt-6 leading-relaxed text-ink-soft sm:text-lg">
+                  <p className="mt-3 max-w-xl text-[15px] leading-relaxed sm:mt-6 sm:text-base text-ink-soft sm:text-lg">
                     {ch.body}
                   </p>
 
                   {ch.specs ? (
-                    <dl className="mt-7 grid max-w-xl grid-cols-2 gap-x-8 gap-y-5">
+                    <dl className="mt-5 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 sm:mt-7 sm:gap-x-8 sm:gap-y-5">
                       {ch.specs.map((s) => (
                         <div key={s.label} className="pt-3">
                           <div className="spec-rule mb-3" style={{ transform: `scaleX(${clamp01(d * 2.2)})` }} />
@@ -233,7 +233,7 @@ function StoryInteractive() {
                           {story.heroSecondaryCta}
                         </Link>
                       </div>
-                      <p className="mt-6 inline-flex sm:mt-10 items-center gap-2 font-fraunces-italic text-base text-ink-soft">
+                      <p className="mt-5 inline-flex items-center gap-2 font-fraunces-italic text-base text-ink-soft lg:hidden">
                         <ArrowDown className="h-4 w-4 animate-bounce" aria-hidden="true" />
                         {ch.annotation}
                       </p>

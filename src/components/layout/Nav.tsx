@@ -52,7 +52,7 @@ export function Nav() {
           className={cn(
             "flex items-center justify-between gap-4 rounded-full px-4 py-2.5 transition-all duration-300",
             scrolled
-              ? "border border-ink/10 bg-[#f7f1e5]/85 shadow-[0_16px_40px_-24px_rgba(43,34,48,0.45)] backdrop-blur-xl"
+              ? "border border-ink/10 bg-[#f7f1e5] shadow-[0_16px_40px_-24px_rgba(43,34,48,0.45)] lg:bg-[#f7f1e5]/85 lg:backdrop-blur-xl"
               : "border border-transparent bg-transparent",
           )}
         >
@@ -132,7 +132,7 @@ export function Nav() {
                 <button
                   type="button"
                   aria-label="Open menu"
-                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink/15 bg-white/70 text-ink backdrop-blur transition hover:bg-white lg:hidden"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink/15 bg-white text-ink transition hover:bg-white lg:hidden"
                 >
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
