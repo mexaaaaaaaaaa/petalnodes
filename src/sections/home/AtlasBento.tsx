@@ -348,7 +348,7 @@ export function AtlasBento() {
     <section
       ref={sectionRef}
       aria-labelledby="atlas-bento-heading"
-      className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20 lg:px-8"
+      className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12 lg:px-8"
     >
       <p className="atlas-eyebrow text-xl">the atlas, up close</p>
       <h2

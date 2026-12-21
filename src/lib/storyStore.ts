@@ -54,7 +54,7 @@ export function chapterProgress(progress: number, id: ChapterId): number {
 /**
  * Pure mapping from global story progress (0..1) to world-space color reveal
  * radius in blocks around the seed anchor.
- * - Hero (0..0.08): ~3 (sketch cube, sprout tinted)
+ * - Hero (0..0.08): ~1.1 (sketch cube, only sprout/top tinted)
  * - End of Roots (0.28): ~18 blocks (island colored)
  * - End of Shield (0.46): ~26 blocks
  * - End of Build (0.66): ~34 blocks
@@ -65,8 +65,8 @@ export function revealRadiusFor(progress: number): number {
   // Hero: single sketch cube with a breath of color at the sprout.
   // Roots onward the color spreads outward from the centre cube until
   // the whole island (and finally the sky) is in full color at Bloom.
-  if (p <= 0.08) return 3;
-  if (p <= 0.28) return 3 + 15 * ((p - 0.08) / 0.2);
+  if (p <= 0.08) return 1.1;
+  if (p <= 0.28) return 1.1 + 16.9 * ((p - 0.08) / 0.2);
   if (p <= 0.46) return 18 + 8 * ((p - 0.28) / 0.18);
   if (p <= 0.66) return 26 + 8 * ((p - 0.46) / 0.2);
   if (p <= 0.86) return 34 + 8 * ((p - 0.66) / 0.2);

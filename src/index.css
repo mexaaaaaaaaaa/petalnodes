@@ -443,8 +443,8 @@ html, body {
 /* ---------- Hanging scroll plan cards ---------- */
 .hanging-scroll{transform-origin:50% -24px;transition:transform .6s var(--ease-out-expo)}
 .hanging-scroll:hover{transform:rotate(-.8deg)}
-.scroll-cord{position:absolute;top:0;left:50%;width:64px;height:34px;transform:translateX(-50%);border:2px solid rgba(107,74,58,.75);border-bottom:none;border-radius:64px 64px 0 0;pointer-events:none}
-.scroll-strap{position:absolute;top:26px;left:50%;width:34px;height:16px;transform:translateX(-50%);background:linear-gradient(180deg,#e8c476,#c99a3f);border:1px solid rgba(107,74,58,.55);border-radius:3px;z-index:3;pointer-events:none}
+.scroll-cord{position:absolute;top:0;left:50%;width:64px;height:calc(var(--hang,30px) + 8px);transform:translateX(-50%);border:2px solid rgba(107,74,58,.75);border-bottom:none;border-radius:64px 64px 0 0;pointer-events:none}
+.scroll-strap{position:absolute;top:calc(var(--hang,30px) - 2px);left:50%;width:34px;height:16px;transform:translateX(-50%);background:linear-gradient(180deg,#e8c476,#c99a3f);border:1px solid rgba(107,74,58,.55);border-radius:3px;z-index:3;pointer-events:none}
 .scroll-rod{position:relative;z-index:2;display:block;height:12px;margin:0 -6px;border-radius:999px;background:linear-gradient(180deg,#8a5a44,#6b4a3a 55%,#54382c);box-shadow:0 2px 3px rgba(37,26,48,.28)}
 .scroll-rod::before,.scroll-rod::after{content:"";position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8c476,#b8862f);transform:translateY(-50%)}
 .scroll-rod::before{left:-4px}.scroll-rod::after{right:-4px}
@@ -607,9 +607,12 @@ html, body {
 
 .interior-bg {
   background:
-    radial-gradient(560px 380px at 82% 12%, rgba(255, 183, 120, 0.5), transparent 62%),
-    radial-gradient(900px 560px at 12% 0%, rgba(255, 214, 170, 0.28), transparent 60%),
-    linear-gradient(180deg, #4a3049 0%, #5c3a44 34%, #6e4638 68%, #7d5540 100%);
+    radial-gradient(180px 180px at 18% 30%, rgba(255, 199, 90, 0.35), transparent 70%),
+    radial-gradient(140px 140px at 64% 18%, rgba(255, 199, 90, 0.28), transparent 70%),
+    radial-gradient(560px 380px at 82% 12%, rgba(255, 183, 120, 0.62), transparent 62%),
+    radial-gradient(900px 560px at 12% 0%, rgba(255, 214, 170, 0.42), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(251,243,228,0.045) 0 2px, transparent 2px 150px),
+    linear-gradient(180deg, #54344e 0%, #6b4250 34%, #7d5040 68%, #8a6248 100%);
 }
 .interior-shoji {
   background:

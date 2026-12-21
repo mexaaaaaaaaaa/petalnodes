@@ -58,6 +58,23 @@ const SIDE_TRACK: [number, number][] = [
  * camera pulls back as terrain assembles so the WHOLE island fits the
  * portrait width at every chapter, and finally pushes into the house.
  */
+/**
+ * Desktop distance floor per chapter: island diameter ~31 blocks (+dome 33)
+ * must fit the free half opposite the 385px card at 1920x959 (fov 38).
+ * dist 54 => island ~42% of viewport width, centred in the free half.
+ */
+const DESKTOP_DIST: [number, number][] = [
+  [0, 0],
+  [0.24, 0],
+  [0.34, 56],
+  [0.46, 56],
+  [0.66, 54],
+  [0.86, 54],
+  [0.92, 52],
+  [0.97, 0],
+  [1, 0],
+];
+
 const MOBILE_DIST: [number, number][] = [
   [0, 8.5],
   [0.08, 11],
@@ -137,6 +154,15 @@ export function CameraRig({
     _pos.copy(k0.pos).lerp(k1.pos, localT);
     _look.copy(k0.look).lerp(k1.look, localT);
 
+    if (!isMobile) {
+      const floor = track(p, DESKTOP_DIST);
+      if (floor > 0) {
+        _dir.copy(_pos).sub(_look);
+        const cur = _dir.length();
+        if (cur < floor) _pos.copy(_look).addScaledVector(_dir.normalize(), floor);
+      }
+    }
+
     if (isMobile) {
       // Direction from the desktop keyframes, distance from the mobile
       // track, aim at island centre then drop the aim so the island sits
@@ -170,7 +196,7 @@ export function CameraRig({
       // Shift the island opposite the paper card.
       const side = track(p, SIDE_TRACK);
       const dist = _pos.distanceTo(_look);
-      camera.translateX(-side * dist * tanHalfFov * aspect * 0.34);
+      camera.translateX(-side * dist * tanHalfFov * aspect * 0.26);
     }
     camera.updateMatrixWorld();
 

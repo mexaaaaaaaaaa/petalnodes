@@ -25,7 +25,7 @@ export function FAQ({
   return (
     <section
       aria-labelledby="faq-heading"
-      className={className ?? "mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16 md:py-24"}
+      className={className ?? "mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8 md:py-12"}
     >
       <h2
         id="faq-heading"

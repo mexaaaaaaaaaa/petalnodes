@@ -100,12 +100,15 @@ export interface PlanCardProps {
   plan: Plan;
   variant?: "compact" | "full";
   tiltDeg?: number;
+  /** Cord length from the shared rod to this card's top rod (px). */
+  hangPx?: number;
   className?: string;
 }
 
 export function PlanCard({
   plan,
   variant = "compact",
+  hangPx = 30,
   className,
 }: PlanCardProps) {
   const cardRef = React.useRef<HTMLElement | null>(null);
@@ -128,8 +131,9 @@ export function PlanCard({
     <article
       ref={cardRef}
       data-plan-id={plan.id}
+      style={{ "--hang": `${hangPx}px` } as React.CSSProperties}
       className={cn(
-        "hanging-scroll relative flex flex-col px-1 pt-9",
+        "hanging-scroll relative flex flex-col px-1 pt-[calc(var(--hang)+8px)]",
         open && "is-open",
         plan.ourPick && "is-pick",
         className,
@@ -141,7 +145,7 @@ export function PlanCard({
       <span className="scroll-rod scroll-rod--top" aria-hidden="true" />
 
       {plan.ourPick && (
-        <div className="absolute -top-4 right-3 z-30">
+        <div className="absolute right-3 top-[calc(var(--hang)+16px)] z-30">
           <Stamp
             text={plansSection.ourPickLabel}
             rotation={7}

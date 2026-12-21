@@ -7,7 +7,7 @@ export function FinalCTA() {
   return (
     <section
       aria-labelledby="final-cta-heading"
-      className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-16 md:py-24"
+      className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 md:py-12"
     >
       <RoughBox
         seed={512}

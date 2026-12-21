@@ -38,7 +38,7 @@ export function ChapterCard({
   className,
 }: ChapterCardProps) {
   const block = (i: number): React.CSSProperties => {
-    const t = clamp01(reveal * 1.6 - i * 0.16);
+    const t = clamp01(reveal * 2.4 - i * 0.1);
     return { opacity: t, transform: `translateY(${(1 - t) * 14}px)` };
   };
   const icon = CHAPTER_ICONS[chapter.id] ?? "sprout";

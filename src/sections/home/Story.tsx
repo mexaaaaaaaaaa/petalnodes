@@ -183,7 +183,7 @@ function StoryInteractive() {
           const dir = side === "left" ? -1 : 1;
           const x = dir * (1 - enter) * 130 + dir * exit * 130;
           const rot = dir * (1 - enter) * -5 + dir * exit * 5;
-          const reveal = seg(p, range.start + 0.01, range.start + 0.09);
+          const reveal = seg(p, range.start - 0.01, range.start + 0.045);
           const isActive = i === active && shown > 0.5;
           return (
             <div
@@ -217,6 +217,7 @@ function StoryInteractive() {
         {/* ---- Handwritten annotation near the island ---- */}
         {chapters.map((ch, i) => {
           const range = CHAPTER_RANGES[i];
+          if (ch.id === "bloom") return null; // caption lives in the card
           const o =
             seg(p, range.start + 0.02, range.start + 0.07) *
             (1 - seg(p, range.end - 0.03, range.end + 0.01));
@@ -234,6 +235,22 @@ function StoryInteractive() {
               style={{ opacity: o, transform: `rotate(-3deg)` }}
             >
               {ANNOTATIONS[ch.id] ?? ch.annotation}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 60 34"
+                className={cn(
+                  "mx-auto mt-1 block h-8 w-14 text-ink/70",
+                  side === "left" && "-scale-x-100",
+                )}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M6 4 C 22 22, 38 26, 52 24" />
+                <path d="M42 17 L53 24 L43 30" />
+              </svg>
             </p>
           );
         })}

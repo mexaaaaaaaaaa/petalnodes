@@ -30,7 +30,7 @@ test("chapterStart(roots) is 0.10", () => {
 });
 
 test("revealRadiusFor matches world-space storyboard checkpoints and is monotonic", () => {
-  assert.equal(revealRadiusFor(0), 3); // hero sketch cube
+  assert.equal(revealRadiusFor(0), 1.1); // hero sketch cube, sprout tinted
   assert.ok(Math.abs(revealRadiusFor(0.28) - 18) < 0.5);
   assert.ok(Math.abs(revealRadiusFor(0.46) - 26) < 0.5);
   assert.ok(Math.abs(revealRadiusFor(0.66) - 34) < 0.5);

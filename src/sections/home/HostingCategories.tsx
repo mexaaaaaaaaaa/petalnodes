@@ -9,7 +9,7 @@ export function HostingCategories() {
     <section
       id="hosting-categories"
       aria-labelledby="hosting-categories-heading"
-      className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 md:py-16"
+      className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 md:py-10"
     >
       <div className="max-w-2xl mb-10">
         <p className="atlas-eyebrow text-xl mb-1">

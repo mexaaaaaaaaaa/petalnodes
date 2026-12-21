@@ -24,9 +24,9 @@ export function PlansHighlight() {
       className="interior-bg relative overflow-hidden"
     >
       {/* shoji screen glow, left */}
-      <div aria-hidden="true" className="interior-shoji pointer-events-none absolute -left-24 top-0 h-[560px] w-[340px] opacity-25 [mask-image:linear-gradient(180deg,black,transparent)]" />
+      <div aria-hidden="true" className="interior-shoji pointer-events-none absolute -left-16 top-0 h-[720px] w-[420px] opacity-50 [mask-image:linear-gradient(180deg,black,transparent)]" />
       {/* round sunset window, right */}
-      <div aria-hidden="true" className="interior-window pointer-events-none absolute -right-16 top-10 h-64 w-64 rounded-full opacity-90 sm:right-10 sm:h-80 sm:w-80" />
+      <div aria-hidden="true" className="interior-window pointer-events-none absolute -right-10 top-6 h-72 w-72 rounded-full opacity-100 sm:right-16 sm:h-96 sm:w-96" />
       {/* tatami floor lines */}
       <div
         aria-hidden="true"
@@ -39,7 +39,7 @@ export function PlansHighlight() {
         }}
       />
 
-      <div className="relative mx-auto max-w-6xl px-5 pb-24 pt-20 sm:px-8 md:pb-32 md:pt-28">
+      <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-16 sm:px-8 md:pb-16 md:pt-20">
         <div className="grid items-end gap-10 md:grid-cols-[1.2fr_0.8fr]">
           <div className="max-w-xl">
             <p className="font-handwriting text-lg font-bold text-[#ffc9d6]">
@@ -68,21 +68,19 @@ export function PlansHighlight() {
         </div>
 
         {/* one shared wooden rod, scrolls hang at staggered heights */}
-        <div aria-hidden="true" className="relative mx-1 mt-20 hidden md:block">
+        <div aria-hidden="true" className="relative mx-1 mt-12 hidden md:block">
           <div className="shared-rod" />
           <span className="absolute -left-2 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#e8c476,#b8862f)]" />
           <span className="absolute -right-2 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#e8c476,#b8862f)]" />
         </div>
-        <div className="grid grid-cols-1 items-start gap-10 pt-10 md:grid-cols-3 md:gap-6 md:pt-0">
+        <div className="grid grid-cols-1 items-start gap-10 pt-8 md:grid-cols-3 md:gap-6 md:pt-0">
           {featuredPlans.map((plan, i) => (
-            <div
+            <PlanCard
               key={plan.id}
-              className={
-                i === 0 ? "md:mt-10" : i === 1 ? "md:mt-3" : "md:mt-14"
-              }
-            >
-              <PlanCard plan={plan} variant="compact" />
-            </div>
+              plan={plan}
+              variant="compact"
+              hangPx={[30, 12, 46][i] ?? 30}
+            />
           ))}
         </div>
 

@@ -127,6 +127,7 @@ export function ShieldDomeAndAttacks({
   domeRadius?: number;
 }) {
   const domeRef = React.useRef<THREE.Mesh | null>(null);
+  const domeWireRef = React.useRef<THREE.Mesh | null>(null);
   const attackMeshRef = React.useRef<THREE.InstancedMesh | null>(null);
   const sparkMeshRef = React.useRef<THREE.InstancedMesh | null>(null);
 
@@ -176,6 +177,11 @@ export function ShieldDomeAndAttacks({
     const active = reveal > 0.02 && fade > 0.02;
     if (domeRef.current) {
       domeRef.current.visible = active;
+    }
+    if (domeWireRef.current) {
+      domeWireRef.current.visible = active;
+      const m = domeWireRef.current.material as THREE.MeshBasicMaterial;
+      m.opacity = 0.3 * reveal * fade;
     }
 
     // Attack cubes fly in and bounce off the dome during Shield
@@ -265,13 +271,25 @@ export function ShieldDomeAndAttacks({
               float cell = sin(vLocalPos.x * 2.2) * cos(vLocalPos.y * 2.2) * sin(vLocalPos.z * 2.2);
               float shimmerBand = exp(-pow((hNorm - uShimmer) * 7.0, 2.0)) * step(0.01, uShimmer);
 
-              vec3 basePink = vec3(1.0, 0.62, 0.76);
+              vec3 basePink = vec3(0.98, 0.45, 0.66);
               vec3 rimPink  = vec3(1.45, 0.62, 0.85);  // Emissive bloom rim
               vec3 col = mix(basePink, rimPink, clamp(fresnel + shimmerBand * 0.9, 0.0, 1.0));
-              float alpha = (0.3 + fresnel * 0.68 + abs(cell) * 0.16 + shimmerBand * 0.5) * growMask * uFade;
+              float alpha = (0.44 + fresnel * 0.85 + abs(cell) * 0.22 + shimmerBand * 0.5) * growMask * uFade;
               gl_FragColor = vec4(col, alpha);
             }
           `}
+        />
+      </mesh>
+
+      {/* Tessellation rim so the dome reads clearly at any tier */}
+      <mesh ref={domeWireRef} position={[0, 0.5, 0]} renderOrder={5}>
+        <sphereGeometry args={[domeRadius + 0.05, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+        <meshBasicMaterial
+          color="#e2557b"
+          wireframe
+          transparent
+          opacity={0.28}
+          depthWrite={false}
         />
       </mesh>
 
