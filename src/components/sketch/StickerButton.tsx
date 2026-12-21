@@ -45,10 +45,10 @@ export function StickerButton({
 
   const variantClasses =
     variant === "primary"
-      ? "bg-[#e85d8a] text-ink border-dashed border-ink/40 shadow-[3px_3px_0_rgba(37,26,48,0.85)] hover:bg-[#ef739a]"
+      ? "bg-[#e85d8a] text-ink hover:bg-[#ef739a]"
       : variant === "dark"
-        ? "bg-ink text-paper hover:bg-[#3a2d42]"
-        : "border-ink/15 bg-white text-ink hover:border-ink/30 hover:bg-blossom-50";
+        ? "bg-ink text-paper border-ink hover:bg-[#3a2d42]"
+        : "bg-white text-ink hover:bg-blossom-50";
 
   const sizeClasses =
     size === "sm"

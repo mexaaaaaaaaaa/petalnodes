@@ -6,7 +6,8 @@ import { useQualityTier, useReducedMotion } from "@/app/QualityProvider";
 import { useSmoothScroll } from "@/app/SmoothScroll";
 import { StickerButton } from "@/components/sketch";
 import { AtlasIsland } from "@/components/layout/AtlasIsland";
-import { storyStore } from "@/lib/storyStore";
+import { CHAPTER_RANGES, storyStore } from "@/lib/storyStore";
+import { ChapterCard } from "./ChapterCard";
 
 // Real voxel island (three.js), lazy so first paint is DOM. The flat SVG
 // AtlasIsland is only the loading / no-WebGL fallback.
@@ -14,27 +15,27 @@ const IslandCanvas = React.lazy(() => import("@/three/IslandCanvas"));
 import { cn } from "@/lib/utils";
 import { StoryStatic } from "./StoryStatic";
 
-const CHAPTER_TINTS = [
-  "radial-gradient(60rem 40rem at 82% 18%, rgba(255,201,214,0.55), transparent 60%)",
-  "radial-gradient(60rem 40rem at 85% 30%, rgba(255,233,222,0.8), transparent 60%)",
-  "radial-gradient(60rem 40rem at 80% 22%, rgba(207,230,255,0.65), transparent 60%)",
-  "radial-gradient(60rem 40rem at 84% 34%, rgba(255,241,244,0.95), transparent 60%)",
-  "radial-gradient(60rem 40rem at 82% 26%, rgba(255,215,225,0.7), transparent 60%)",
-  "radial-gradient(64rem 44rem at 80% 20%, rgba(255,171,194,0.6), transparent 62%)",
-];
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-const PETALS = [
-  { left: "68%", size: 14, delay: "0s", duration: "13s", drift: "60px", opacity: 0.5 },
-  { left: "78%", size: 10, delay: "2.4s", duration: "16s", drift: "-40px", opacity: 0.4 },
-  { left: "86%", size: 16, delay: "5s", duration: "14s", drift: "30px", opacity: 0.45 },
-  { left: "58%", size: 9, delay: "7s", duration: "17s", drift: "70px", opacity: 0.35 },
-  { left: "92%", size: 11, delay: "1.2s", duration: "15s", drift: "-60px", opacity: 0.4 },
-  { left: "74%", size: 8, delay: "9s", duration: "12s", drift: "45px", opacity: 0.35 },
-];
+/** Card side per chapter, like the singular site: L R L R L. */
+const SIDES: Record<string, "left" | "right"> = {
+  roots: "left",
+  shield: "right",
+  build: "left",
+  neighbors: "right",
+  bloom: "left",
+};
 
-function clamp01(v: number) {
-  return v < 0 ? 0 : v > 1 ? 1 : v;
-}
+const ANNOTATIONS: Record<string, string> = {
+  seed: "this is your server ↓ scroll to watch it grow",
+  roots: "this glowy stuff = your CPU",
+  shield: "boing. not today.",
+  build: "built in one click",
+  neighbors: "that's us, hi!",
+  bloom: "your world, day 1 of forever",
+};
 
 export function Story() {
   const { tier } = useQualityTier();
@@ -52,6 +53,7 @@ function StoryInteractive() {
   const chapters = story.chapters;
   const count = chapters.length;
   const active = Math.min(count - 1, Math.floor(progress * count));
+  const p = progress;
 
   React.useEffect(() => {
     let raf = 0;
@@ -61,9 +63,9 @@ function StoryInteractive() {
       const el = sectionRef.current;
       if (!el) return;
       const total = el.offsetHeight - window.innerHeight;
-      const p = total > 0 ? clamp01(-el.getBoundingClientRect().top / total) : 0;
-      storyStore.progress = p;
-      setProgress((prev) => (Math.abs(prev - p) > 0.0005 ? p : prev));
+      const next = total > 0 ? clamp01(-el.getBoundingClientRect().top / total) : 0;
+      storyStore.progress = next;
+      setProgress((prev) => (Math.abs(prev - next) > 0.0005 ? next : prev));
     };
     const onScroll = () => {
       if (!ticking) {
@@ -97,207 +99,147 @@ function StoryInteractive() {
     if (!el) return;
     const total = el.offsetHeight - window.innerHeight;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    scrollToTarget(top + (total * (index + 0.02)) / count);
+    const range = CHAPTER_RANGES[index];
+    const target = range ? (range.start + range.end) / 2 : index / count;
+    scrollToTarget(top + total * target);
   };
+
+  const heroOut = seg(p, 0.055, 0.115);
+  const noren = seg(p, 0.955, 0.998);
 
   return (
     <section
       ref={sectionRef}
       id="story"
       aria-label="Petalnodes hosting story"
-      className="relative h-[428svh] bg-[#f7f1e5] lg:h-[552svh]"
+      className="relative h-[760svh] bg-[#fbf3e4] lg:h-[840svh]"
     >
-      <div
-        className="sticky top-0 flex h-svh flex-col overflow-hidden bg-[#f7f1e5]"
-      >
-        {/* Voxel island stage: full-bleed canvas on cream, never black. */}
-        <div aria-hidden="true" className="absolute inset-0 bg-[#f7f1e5]">
+      <div className="sticky top-0 h-svh overflow-hidden bg-[#fbf3e4]">
+        {/* FULL-BLEED island canvas on cream void — no sheet, no seam. */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[#fbf3e4]">
           {!canvasReady ? (
-            <div className="absolute inset-x-0 top-[16%] mx-auto w-72 max-w-[82vw] lg:left-auto lg:right-[6%] lg:top-1/2 lg:mx-0 lg:w-[32rem] lg:-translate-y-1/2">
-              <AtlasIsland progress={progress} className="w-full" />
+            <div className="absolute left-1/2 top-[30%] w-64 max-w-[76vw] -translate-x-1/2 -translate-y-1/2 lg:left-auto lg:right-[13%] lg:top-1/2 lg:w-80 lg:translate-x-0">
+              <AtlasIsland progress={Math.max(p, 0.12)} className="w-full" />
             </div>
           ) : null}
           <React.Suspense fallback={null}>
             <IslandCanvas inView={inView} onReady={() => setCanvasReady(true)} />
           </React.Suspense>
         </div>
-        {/* Readability wash: cream rising from the bottom on mobile,
-            from the left on desktop, so panels sit on paper. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#f7f1e5] via-[#f7f1e5]/88 to-transparent lg:hidden" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-[58%] bg-gradient-to-r from-[#f7f1e5] via-[#f7f1e5]/72 to-transparent lg:block" />
-        {/* Soft tint that crossfades per chapter (desktop only). */}
-        {CHAPTER_TINTS.map((tint, i) => (
-          <div
-            key={i}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden transition-opacity duration-700 lg:block"
-            style={{ background: tint, opacity: active === i ? 1 : 0 }}
-          />
-        ))}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block">
-          {PETALS.map((p, i) => (
-            <span
-              key={i}
-              className="story-petal"
-              style={
-                {
-                  left: p.left,
-                  width: p.size,
-                  height: p.size,
-                  animationDelay: p.delay,
-                  animationDuration: p.duration,
-                  "--petal-drift": p.drift,
-                  "--petal-opacity": p.opacity,
-                } as React.CSSProperties
-              }
-            />
-          ))}
+
+        {/* ---- Hero text (seed chapter, no card) ---- */}
+        <div
+          className="absolute inset-x-0 bottom-0 z-10 px-5 pb-24 sm:px-8 lg:inset-y-0 lg:left-[9%] lg:right-auto lg:flex lg:w-[38%] lg:flex-col lg:justify-center lg:px-0 lg:pb-0 xl:left-[12%]"
+          style={{
+            opacity: 1 - heroOut,
+            transform: `translateY(${-heroOut * 36}px)`,
+            pointerEvents: heroOut > 0.5 ? "none" : "auto",
+            visibility: heroOut >= 1 ? "hidden" : "visible",
+          }}
+        >
+          <p className="font-handwriting text-base font-bold text-blossom-600 sm:text-lg">
+            {chapters[0].eyebrow}
+          </p>
+          <h1 className="font-display-tight mt-3 text-[13vw] leading-[0.98] text-ink sm:text-7xl lg:text-[92px]">
+            <span className="line-mask" style={{ "--rise-delay": 0 } as React.CSSProperties}>
+              <span>Plant a seed.</span>
+            </span>
+            <span className="line-mask" style={{ "--rise-delay": 1 } as React.CSSProperties}>
+              <span>
+                Grow a{" "}
+                <span className="font-fraunces-italic font-medium text-blossom-600">world.</span>
+              </span>
+            </span>
+          </h1>
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft sm:text-base lg:mt-6 lg:text-lg">
+            {chapters[0].body}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3 lg:mt-9">
+            <StickerButton href={links.store} external variant="primary" size="lg">
+              {story.heroPrimaryCta}
+            </StickerButton>
+            <Link
+              to="/plans"
+              className="sticker-btn h-13 border-[1.5px] border-dashed border-ink bg-white px-7 text-base font-semibold text-ink shadow-[4px_4px_0_rgba(37,26,48,0.85)] hover:bg-blossom-50"
+            >
+              {story.heroSecondaryCta}
+            </Link>
+          </div>
+          <p className="mt-7 hidden items-center gap-2 text-sm font-semibold text-ink-soft lg:inline-flex">
+            <ArrowDown className="h-4 w-4 animate-bounce" aria-hidden="true" />
+            scroll — watch it grow
+          </p>
         </div>
 
-        <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-end px-5 pb-16 pt-24 sm:px-8 lg:items-center lg:grid-cols-[0.95fr_1.05fr] lg:gap-12 lg:pb-20">
-          {/* Chapter panels */}
-          <div className="relative min-h-[23rem] sm:min-h-[25rem] lg:min-h-[30rem]">
-            {chapters.map((ch, i) => {
-              const d = progress * count - i;
-              const opacity = Math.pow(clamp01(1 - Math.abs(d) * 1.35), 1.6);
-              const isActive = i === active;
-              return (
-                <article
-                  key={ch.id}
-                  id={`chapter-${ch.id}`}
-                  aria-hidden={!isActive}
-                  className="absolute inset-0 flex flex-col justify-end pt-14 lg:justify-center lg:pt-0"
-                  style={{
-                    opacity,
-                    transform: `translateY(${(-d * 44).toFixed(1)}px)`,
-                    clipPath: `inset(${d < 0 ? Math.min(60, -d * 70) : 0}% 0 0 0)`,
-                    pointerEvents: isActive && opacity > 0.6 ? "auto" : "none",
-                    visibility: opacity <= 0.01 ? "hidden" : "visible",
-                  }}
-                >
-                  <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1 select-none font-display text-[5.5rem] font-extrabold leading-none text-ink/[0.05] lg:-top-6 lg:right-0 lg:text-[10rem]">
-                    {String(i).padStart(2, "0")}
-                  </span>
-                  <p className="atlas-eyebrow mt-2 text-base sm:text-lg lg:mt-0">
-                    {ch.kicker ?? ch.eyebrow ?? ch.vineLabel}
-                  </p>
-                  {i === 0 ? (
-                    <h1 className="font-display-tight mt-5 max-w-2xl text-[11vw] text-ink sm:text-7xl lg:text-[5.4rem]">
-                      <span className="line-mask" style={{ "--rise-delay": 0 } as React.CSSProperties}>
-                        <span>Plant a seed.</span>
-                      </span>
-                      <span className="line-mask" style={{ "--rise-delay": 1 } as React.CSSProperties}>
-                        <span>
-                          Grow a{" "}
-                          <span className="font-fraunces-italic font-medium text-blossom-600">
-                            world.
-                          </span>
-                        </span>
-                      </span>
-                    </h1>
-                  ) : (
-                    <h2 className="font-display-tight mt-5 max-w-2xl text-[9.5vw] text-ink sm:text-6xl lg:text-[4.2rem]">
-                      {ch.heading}
-                    </h2>
-                  )}
-                  <p className="mt-3 max-w-xl text-[15px] leading-relaxed sm:mt-6 sm:text-base text-ink-soft sm:text-lg">
-                    {ch.body}
-                  </p>
+        {/* ---- Chapter paper cards, alternating sides ---- */}
+        {chapters.slice(1).map((ch, idx) => {
+          const i = idx + 1;
+          const range = CHAPTER_RANGES[i];
+          const side = SIDES[ch.id] ?? "left";
+          const enter = easeOut(seg(p, range.start - 0.035, range.start + 0.045));
+          const exit = seg(p, range.end - 0.03, range.end + 0.025);
+          const shown = enter * (1 - exit);
+          if (shown <= 0.001 && p > range.end + 0.03) return null;
+          const dir = side === "left" ? -1 : 1;
+          const x = dir * (1 - enter) * 130 + dir * exit * 130;
+          const rot = dir * (1 - enter) * -5 + dir * exit * 5;
+          const reveal = seg(p, range.start + 0.01, range.start + 0.09);
+          const isActive = i === active && shown > 0.5;
+          return (
+            <div
+              key={ch.id}
+              id={`chapter-${ch.id}`}
+              aria-hidden={!isActive}
+              className={cn(
+                "absolute inset-x-4 bottom-14 z-10 sm:inset-x-8 lg:inset-x-auto lg:bottom-auto lg:top-1/2 lg:w-[385px]",
+                side === "left" ? "lg:left-[6%] xl:left-[9%]" : "lg:right-[6%] xl:right-[9%]",
+              )}
+              style={{
+                opacity: shown,
+                transform: `translate(${x}%, ${exit * -4}%) rotate(${rot}deg)`,
+                pointerEvents: isActive ? "auto" : "none",
+                visibility: shown <= 0.001 ? "hidden" : "visible",
+              }}
+            >
+              <div className="lg:-translate-y-1/2">
+                <ChapterCard
+                  chapter={ch}
+                  side={side}
+                  reveal={reveal}
+                  active={isActive}
+                  onPickPlanClick={() => scrollToTarget("#plans-highlight", -24)}
+                />
+              </div>
+            </div>
+          );
+        })}
 
-                  {ch.specs ? (
-                    <dl className="mt-5 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 sm:mt-7 sm:gap-x-8 sm:gap-y-5">
-                      {ch.specs.map((s) => (
-                        <div key={s.label} className="pt-3">
-                          <div className="spec-rule mb-3" style={{ transform: `scaleX(${clamp01(d * 2.2)})` }} />
-                          <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-                            {s.label}
-                          </dt>
-                          <dd className="mt-1 font-display text-lg font-bold text-ink">
-                            {s.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : null}
-
-                  {ch.panelLoaders ? (
-                    <div className="mt-9 flex flex-wrap items-center gap-2.5">
-                      {ch.panelLoaders.map((name) => (
-                        <span
-                          key={name}
-                          className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-ink/10"
-                        >
-                          {name}
-                        </span>
-                      ))}
-                      {ch.panelName ? (
-                        <span className="text-sm font-medium text-ink-soft">
-                          {ch.panelName}
-                        </span>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  {i === 0 ? (
-                    <>
-                      <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-9">
-                        <StickerButton
-                          href={links.store}
-                          external
-                          variant="primary"
-                          size="lg"
-                        >
-                          {story.heroPrimaryCta}
-                        </StickerButton>
-                        <Link
-                          to="/plans"
-                          className="sticker-btn h-13 border-ink/15 bg-white px-7 text-base font-semibold text-ink hover:border-ink/30"
-                        >
-                          {story.heroSecondaryCta}
-                        </Link>
-                      </div>
-                      <p className="mt-5 inline-flex items-center gap-2 font-fraunces-italic text-base text-ink-soft lg:hidden">
-                        <ArrowDown className="h-4 w-4 animate-bounce" aria-hidden="true" />
-                        {ch.annotation}
-                      </p>
-                    </>
-                  ) : null}
-
-                  {ch.id === "bloom" ? (
-                    <div className="mt-9">
-                      <button
-                        type="button"
-                        onClick={() => scrollToTarget("#plans-highlight", -24)}
-                        className="sticker-btn h-13 cursor-pointer bg-ink px-7 text-base font-semibold text-paper hover:bg-[#3a2d42]"
-                      >
-                        {ch.ctaLabel ?? "Pick your plan"}
-                      </button>
-                    </div>
-                  ) : null}
-                </article>
-              );
-            })}
-          </div>
-
-          <div aria-hidden="true" className="relative hidden lg:block">
-            <p className="atlas-eyebrow absolute bottom-2 right-10 text-lg">
-              {chapters[active].annotation}
+        {/* ---- Handwritten annotation near the island ---- */}
+        {chapters.map((ch, i) => {
+          const range = CHAPTER_RANGES[i];
+          const o =
+            seg(p, range.start + 0.02, range.start + 0.07) *
+            (1 - seg(p, range.end - 0.03, range.end + 0.01));
+          if (o <= 0.01) return null;
+          const side = i === 0 ? "right" : SIDES[ch.id] === "left" ? "right" : "left";
+          return (
+            <p
+              key={ch.id}
+              aria-hidden="true"
+              className={cn(
+                "font-handwriting pointer-events-none absolute z-10 max-w-[210px] text-center text-[17px] font-bold leading-snug text-ink/80 lg:max-w-[240px] lg:text-xl",
+                "left-[calc(50%-105px)] top-[41%] lg:top-[21%]",
+                side === "right" ? "lg:left-auto lg:right-[16%]" : "lg:left-[16%]",
+              )}
+              style={{ opacity: o, transform: `rotate(-3deg)` }}
+            >
+              {ANNOTATIONS[ch.id] ?? ch.annotation}
             </p>
-          </div>
-        </div>
+          );
+        })}
 
-        {/* Story vine (desktop) */}
-        <div className="absolute right-7 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-1 lg:flex" aria-hidden="false">
-          <span className="absolute left-1/2 top-2 bottom-2 w-px -translate-x-1/2 bg-ink/15" aria-hidden="true" />
-          <span className="absolute left-1/2 top-2 w-[2px] -translate-x-1/2 rounded bg-blossom-600 transition-[height] duration-300" style={{ height: `${progress * 92}%` }} aria-hidden="true" />
-          {chapters.map((ch, i) => (
-            <button key={ch.id} type="button" onClick={() => goToChapter(i)} aria-label={`Go to ${ch.vineLabel}`} className="relative z-10 grid h-9 w-9 place-items-center">
-              <span className={cn("block rounded-[80%_4px_80%_4px] transition-all duration-500", i === active ? "h-4 w-4 rotate-45 bg-blossom-600" : i < active ? "h-3 w-3 rotate-45 bg-blossom-400" : "h-2.5 w-2.5 rotate-45 bg-ink/25")} />
-            </button>
-          ))}
-        </div>
-        {/* Progress rail */}
-        <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-8">
+        {/* ---- Progress dashes + counter ---- */}
+        <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
           {chapters.map((ch, i) => (
             <button
               key={ch.id}
@@ -310,9 +252,7 @@ function StoryInteractive() {
               <span
                 className={cn(
                   "h-[3px] rounded-full transition-all duration-500",
-                  i === active
-                    ? "w-10 bg-blossom-600"
-                    : "w-4 bg-ink/20 group-hover:bg-ink/40",
+                  i === active ? "w-10 bg-blossom-600" : "w-4 bg-ink/25 group-hover:bg-ink/45",
                 )}
               />
             </button>
@@ -320,10 +260,30 @@ function StoryInteractive() {
         </div>
         <p
           aria-hidden="true"
-          className="absolute bottom-7 right-6 hidden text-[11px] font-bold uppercase tracking-[0.22em] text-ink-soft sm:block"
+          className="font-handwriting absolute bottom-7 right-6 z-20 hidden text-base font-bold text-ink-soft sm:block"
         >
-          {chapters[active].vineLabel} · {active + 1}/{count}
+          {chapters[active].vineLabel.toLowerCase()} · {active + 1}/{count}
         </p>
+
+        {/* ---- Noren curtain wipe into the house ---- */}
+        {noren > 0 ? (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 flex">
+            {[0, 1, 2, 3, 4].map((i) => {
+              const t = easeOut(seg(noren, i * 0.07, 0.72 + i * 0.07));
+              return (
+                <div
+                  key={i}
+                  className="noren-panel relative flex-1"
+                  style={{ transform: `translateY(${(1 - t) * -102}%)` }}
+                >
+                  <span className="absolute left-1/2 top-[38%] grid h-16 w-16 -translate-x-1/2 place-items-center rounded-full border-2 border-[#fbf3e4]/90 text-3xl text-[#fbf3e4]">
+                    ✿
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
     </section>
   );

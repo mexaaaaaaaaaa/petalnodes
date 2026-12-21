@@ -15,24 +15,36 @@ import { PetalMark } from "./PetalMark";
 export function Nav() {
   const location = useLocation();
   const [scrolled, setScrolled] = React.useState(false);
-  const [hidden, setHidden] = React.useState(false);
+  const [inStory, setInStory] = React.useState(false);
   const [sheetOpen, setSheetOpen] = React.useState(false);
-  const lastYRef = React.useRef(0);
 
+  // Singular-site behaviour: the header disappears while the pinned
+  // story plays and returns for the sections below. On mobile the
+  // hamburger stays reachable; logo/links/CTA fade away.
   React.useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      const delta = y - lastYRef.current;
       setScrolled(y > 24);
-      if (y <= 40 || sheetOpen) setHidden(false);
-      else if (delta > 8) setHidden(true);
-      else if (delta < -8) setHidden(false);
-      lastYRef.current = y;
+      if (location.pathname !== "/" || sheetOpen) {
+        setInStory(false);
+        return;
+      }
+      const story = document.getElementById("story");
+      if (!story) {
+        setInStory(false);
+        return;
+      }
+      const end = story.offsetTop + story.offsetHeight - window.innerHeight * 1.05;
+      setInStory(y > window.innerHeight * 0.6 && y < end);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [sheetOpen]);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [sheetOpen, location.pathname]);
 
   React.useEffect(() => {
     setSheetOpen(false);
@@ -49,16 +61,18 @@ export function Nav() {
       <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
         <div
           className={cn(
-            "flex items-center justify-between gap-4 rounded-full px-4 py-2.5 transition-all duration-300",
-            scrolled
-              ? "border border-ink/10 bg-[#f7f1e5] shadow-[0_16px_40px_-24px_rgba(43,34,48,0.45)] lg:bg-[#f7f1e5]/85 lg:backdrop-blur-xl"
-              : "border border-transparent bg-transparent",
+            "flex items-center justify-between gap-4 rounded-full px-4 py-2.5 transition-all duration-500",
+            inStory
+              ? "border border-transparent bg-transparent shadow-none lg:-translate-y-[140%] lg:opacity-0 lg:pointer-events-none"
+              : scrolled
+                ? "border border-ink/10 bg-[#fbf3e4] shadow-[0_16px_40px_-24px_rgba(43,34,48,0.45)] lg:bg-[#fbf3e4]/85 lg:backdrop-blur-xl"
+                : "border border-transparent bg-transparent",
           )}
         >
           <Link
             to="/"
             onClick={() => setSheetOpen(false)}
-            className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full focus-visible:outline-2 focus-visible:outline-blossom-600 focus-visible:outline-offset-4"
+            className={cn("group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full transition-opacity duration-500 focus-visible:outline-2 focus-visible:outline-blossom-600 focus-visible:outline-offset-4", inStory && "pointer-events-none opacity-0 lg:opacity-100")}
           >
             <PetalMark
               size={28}
@@ -121,7 +135,7 @@ export function Nav() {
               external
               variant="dark"
               size="sm"
-              className="hidden sm:inline-flex"
+              className={cn("hidden transition-opacity duration-500 sm:inline-flex", inStory && "pointer-events-none opacity-0")}
             >
               {nav.ctaLabel}
             </StickerButton>

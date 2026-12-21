@@ -152,7 +152,7 @@ export default function IslandCanvas({
       shadows={tier !== "low" && !isSoftwareGl}
       dpr={dpr}
       frameloop={isSoftwareGl ? "demand" : inView ? "always" : "demand"}
-      camera={{ fov: isMobile ? 55 : 38, near: 0.1, far: 260, position: [3.1, 2.7, 3.6] }}
+      camera={{ fov: isMobile ? 58 : 38, near: 0.1, far: 260, position: [3.1, 2.7, 3.6] }}
       gl={{
         antialias: !isSoftwareGl && tier === "high",
         alpha: false,
@@ -162,8 +162,8 @@ export default function IslandCanvas({
         toneMappingExposure: 1.0,
       }}
       onCreated={({ gl, scene }) => {
-        gl.setClearColor("#f7f1e5", 1);
-        scene.background = new THREE.Color("#f7f1e5");
+        gl.setClearColor("#fbf3e4", 1);
+        scene.background = new THREE.Color("#fbf3e4");
         gl.domElement.addEventListener(
           "webglcontextlost",
           (e) => {
@@ -184,7 +184,7 @@ export default function IslandCanvas({
       <RoomEnvSetup />
       <SkyAndLights tier={tier} />
       <IslandBlocks blocks={island.blocks} tier={tier} />
-      <ShieldDomeAndAttacks />
+      <ShieldDomeAndAttacks domeRadius={tier === "low" ? 13 : 16.5} />
       <PetalsAndFireflies tier={tier} />
       <PondFish />
       <VoxelMascots anchors={island.anchors as IslandAnchors} />

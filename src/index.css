@@ -112,15 +112,15 @@ html, body {
   font-variation-settings: "SOFT" 100;
 }
 
-/* Clean pill button (formerly the rotated "sticker" button). */
+/* Singular-site button: dashed plum border, hard offset shadow, radius 6. */
 .sticker-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  box-shadow: 0 1px 2px rgba(43, 34, 48, 0.08);
+  border: 1.5px dashed #251a30;
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 rgba(37, 26, 48, 0.85);
   transition:
     transform 220ms var(--ease-out-expo),
     box-shadow 220ms var(--ease-out-expo),
@@ -129,13 +129,13 @@ html, body {
 }
 
 .sticker-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px -12px rgba(43, 34, 48, 0.35);
+  transform: translate(-1px, -1px) rotate(-0.4deg);
+  box-shadow: 5px 5px 0 rgba(37, 26, 48, 0.85);
 }
 
 .sticker-btn:active {
-  transform: translateY(0) scale(0.99);
-  box-shadow: 0 1px 2px rgba(43, 34, 48, 0.1);
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 rgba(37, 26, 48, 0.85);
 }
 
 /* Plain warm background — dot grid and grain removed. */
@@ -181,7 +181,7 @@ html, body {
 
 .entry-curtain__panel {
   flex: 1 1 0;
-  background: #f7f1e5;
+  background: #fbf3e4;
   transform: translateY(0);
   will-change: transform;
 }
@@ -555,4 +555,78 @@ html, body {
   }
   .sparkline { stroke-dashoffset: 0; }
   .install-bar { width: 100%; }
+}
+
+/* ---------- Story paper card + live widgets ---------- */
+.paper-card {
+  background: linear-gradient(180deg, #fffdf6, #fdf6e7);
+  border: 1.5px solid #251a30;
+  border-radius: 4px;
+  box-shadow: 0 24px 44px -26px rgba(43, 34, 48, 0.5);
+}
+.widget-box {
+  border: 1.5px solid rgba(37, 26, 48, 0.75);
+  border-radius: 4px;
+  background: #fffaf0;
+  padding: 12px 14px;
+  box-shadow: 3px 3px 0 rgba(37, 26, 48, 0.16);
+}
+.widget-label {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-blossom-600);
+}
+.dotted-leader {
+  flex: 1 1 auto;
+  min-width: 18px;
+  border-bottom: 2px dotted rgba(37, 26, 48, 0.35);
+  transform: translateY(-3px);
+}
+.typing-dot {
+  width: 6px; height: 6px; border-radius: 999px;
+  background: var(--color-ink-soft);
+  animation: typing-bounce 1s ease-in-out infinite;
+}
+@keyframes typing-bounce {
+  0%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+
+/* ---------- Noren wipe + house interior ---------- */
+.noren-panel {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 3px, transparent 3px 7px),
+    linear-gradient(180deg, #e85d8a, #d81e5b 78%, #b9154c);
+  border-right: 2px solid rgba(251, 243, 228, 0.55);
+  box-shadow: inset -14px 0 22px -14px rgba(37, 26, 48, 0.55);
+}
+.noren-panel:last-child { border-right: none; }
+
+.interior-bg {
+  background:
+    radial-gradient(560px 380px at 82% 12%, rgba(255, 183, 120, 0.5), transparent 62%),
+    radial-gradient(900px 560px at 12% 0%, rgba(255, 214, 170, 0.28), transparent 60%),
+    linear-gradient(180deg, #4a3049 0%, #5c3a44 34%, #6e4638 68%, #7d5540 100%);
+}
+.interior-shoji {
+  background:
+    repeating-linear-gradient(90deg, rgba(74, 48, 57, 0.85) 0 5px, transparent 5px 92px),
+    repeating-linear-gradient(0deg, rgba(74, 48, 57, 0.85) 0 5px, transparent 5px 92px),
+    linear-gradient(180deg, rgba(255, 226, 188, 0.92), rgba(255, 199, 150, 0.82));
+}
+.interior-window {
+  background: radial-gradient(circle at 50% 62%, #ffd98a 0 26%, #f7a38b 52%, #c65d7b 78%, #7a4460 100%);
+  box-shadow: inset 0 0 0 7px rgba(74, 48, 57, 0.9), 0 0 60px rgba(255, 183, 120, 0.45);
+}
+.shared-rod {
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8a5a44, #6b4a3a 55%, #54382c);
+  box-shadow: 0 3px 5px rgba(20, 10, 18, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot { animation: none !important; }
 }

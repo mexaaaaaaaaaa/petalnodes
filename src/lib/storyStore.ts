@@ -54,34 +54,21 @@ export function chapterProgress(progress: number, id: ChapterId): number {
 /**
  * Pure mapping from global story progress (0..1) to world-space color reveal
  * radius in blocks around the seed anchor.
- * - Hero (0..0.10): ~7.5 (seed + nearby blocks colored, sketch at edges)
- * - End of Roots (0.28): ~8 blocks
- * - End of Shield (0.46): ~16 blocks
- * - End of Build (0.66): ~26 blocks
+ * - Hero (0..0.08): ~3 (sketch cube, sprout tinted)
+ * - End of Roots (0.28): ~18 blocks (island colored)
+ * - End of Shield (0.46): ~26 blocks
+ * - End of Build (0.66): ~34 blocks
  * - Bloom (1.00): ~60 blocks (also reveals the sky)
  */
 export function revealRadiusFor(progress: number): number {
   const p = clamp01(progress);
-  // Hero starts partly colored: the seed block and nearby grass/dirt/
-  // cherry blocks read as real Minecraft blocks immediately, with the
-  // pencil sketch only at the island's edges.
-  if (p <= 0.08) return 7.5;
-  if (p <= 0.28) {
-    const t = (p - 0.08) / 0.2;
-    return 7.5 + 6.5 * t;
-  }
-  if (p <= 0.46) {
-    const t = (p - 0.28) / 0.18;
-    return 14 + 6 * t;
-  }
-  if (p <= 0.66) {
-    const t = (p - 0.46) / 0.2;
-    return 20 + 9 * t;
-  }
-  if (p <= 0.86) {
-    const t = (p - 0.66) / 0.2;
-    return 29 + 8 * t;
-  }
-  const t = (p - 0.86) / 0.14;
-  return 37 + 26 * t;
+  // Hero: single sketch cube with a breath of color at the sprout.
+  // Roots onward the color spreads outward from the centre cube until
+  // the whole island (and finally the sky) is in full color at Bloom.
+  if (p <= 0.08) return 3;
+  if (p <= 0.28) return 3 + 15 * ((p - 0.08) / 0.2);
+  if (p <= 0.46) return 18 + 8 * ((p - 0.28) / 0.18);
+  if (p <= 0.66) return 26 + 8 * ((p - 0.46) / 0.2);
+  if (p <= 0.86) return 34 + 8 * ((p - 0.66) / 0.2);
+  return 42 + 21 * ((p - 0.86) / 0.14);
 }
