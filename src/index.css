@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+html, body {
+  background-color: #f7f1e5;
+}
+
 :root {
   --color-paper: #f7f1e5;
   --color-paper-shade: #efe6d4;

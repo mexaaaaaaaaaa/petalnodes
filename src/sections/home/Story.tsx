@@ -88,7 +88,7 @@ function StoryInteractive() {
       aria-label="Petalnodes hosting story"
       className="relative h-[470svh] bg-[#f7f1e5] lg:h-[552svh]"
     >
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
+      <div className="sticky top-0 flex h-svh flex-col overflow-hidden bg-[#f7f1e5]">
         {/* Soft tint that crossfades per chapter — no canvas, no 3D. */}
         {CHAPTER_TINTS.map((tint, i) => (
           <div
@@ -118,9 +118,9 @@ function StoryInteractive() {
           ))}
         </div>
 
-        <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 px-5 pb-16 pt-24 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+        <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 px-5 pb-20 pt-20 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
           {/* Chapter panels */}
-          <div className="relative min-h-[24rem] sm:min-h-[26rem] lg:min-h-[30rem]">
+          <div className="relative min-h-[30rem] sm:min-h-[28rem] lg:min-h-[30rem]">
             {chapters.map((ch, i) => {
               const d = progress * count - i;
               const opacity = clamp01(1 - Math.abs(d) * 1.7);
@@ -140,13 +140,13 @@ function StoryInteractive() {
                   }}
                 >
                   {i === 0 ? (
-                    <IslandMotif className="island-bob mb-2 w-36 sm:w-44 lg:hidden" />
+                    <IslandMotif className="island-bob mb-1 w-28 self-start sm:w-36 lg:hidden" />
                   ) : null}
                   <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-blossom-600">
                     {ch.kicker ?? ch.eyebrow ?? ch.vineLabel}
                   </p>
                   {i === 0 ? (
-                    <h1 className="font-display-tight mt-5 max-w-2xl text-[13.5vw] text-ink sm:text-7xl lg:text-[5.4rem]">
+                    <h1 className="font-display-tight mt-5 max-w-2xl text-[12vw] text-ink sm:text-7xl lg:text-[5.4rem]">
                       <span className="line-mask" style={{ "--rise-delay": 0 } as React.CSSProperties}>
                         <span>Plant a seed.</span>
                       </span>
@@ -164,7 +164,7 @@ function StoryInteractive() {
                       {ch.heading}
                     </h2>
                   )}
-                  <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
+                  <p className="mt-4 max-w-xl text-base sm:mt-6 leading-relaxed text-ink-soft sm:text-lg">
                     {ch.body}
                   </p>
 
@@ -203,7 +203,7 @@ function StoryInteractive() {
 
                   {i === 0 ? (
                     <>
-                      <div className="mt-9 flex flex-wrap items-center gap-3">
+                      <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-9">
                         <StickerButton
                           href={links.store}
                           external
@@ -219,7 +219,7 @@ function StoryInteractive() {
                           {story.heroSecondaryCta}
                         </Link>
                       </div>
-                      <p className="mt-10 inline-flex items-center gap-2 font-fraunces-italic text-base text-ink-soft">
+                      <p className="mt-6 inline-flex sm:mt-10 items-center gap-2 font-fraunces-italic text-base text-ink-soft">
                         <ArrowDown className="h-4 w-4 animate-bounce" aria-hidden="true" />
                         {ch.annotation}
                       </p>
