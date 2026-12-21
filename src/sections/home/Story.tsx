@@ -5,7 +5,7 @@ import { links, story } from "@/content";
 import { useQualityTier, useReducedMotion } from "@/app/QualityProvider";
 import { useSmoothScroll } from "@/app/SmoothScroll";
 import { StickerButton } from "@/components/sketch";
-import { IslandMotif } from "@/components/layout/IslandMotif";
+import { AtlasIsland } from "@/components/layout/AtlasIsland";
 import { cn } from "@/lib/utils";
 import { StoryStatic } from "./StoryStatic";
 
@@ -41,6 +41,7 @@ export function Story() {
 function StoryInteractive() {
   const sectionRef = React.useRef<HTMLElement | null>(null);
   const [progress, setProgress] = React.useState(0);
+  const [par, setPar] = React.useState({ x: 0, y: 0 });
   const { scrollToTarget } = useSmoothScroll();
   const chapters = story.chapters;
   const count = chapters.length;
@@ -88,7 +89,14 @@ function StoryInteractive() {
       aria-label="Petalnodes hosting story"
       className="relative h-[470svh] bg-[#f7f1e5] lg:h-[552svh]"
     >
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden bg-[#f7f1e5]">
+      <div
+        className="sticky top-0 flex h-svh flex-col overflow-hidden bg-[#f7f1e5]"
+        onPointerMove={(e) => {
+          if (e.pointerType !== "mouse") return;
+          const r = e.currentTarget.getBoundingClientRect();
+          setPar({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 });
+        }}
+      >
         {/* Soft tint that crossfades per chapter — no canvas, no 3D. */}
         {CHAPTER_TINTS.map((tint, i) => (
           <div
@@ -118,9 +126,14 @@ function StoryInteractive() {
           ))}
         </div>
 
-        <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 px-5 pb-20 pt-20 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+        <div aria-hidden="true" className="relative z-10 mx-auto -mb-2 mt-16 w-52 shrink-0 sm:w-60 lg:hidden">
+          <div className="island-bob">
+            <AtlasIsland progress={progress} className="w-full" />
+          </div>
+        </div>
+        <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 px-5 pb-20 pt-4 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-20">
           {/* Chapter panels */}
-          <div className="relative min-h-[30rem] sm:min-h-[28rem] lg:min-h-[30rem]">
+          <div className="relative min-h-[24rem] sm:min-h-[26rem] lg:min-h-[30rem]">
             {chapters.map((ch, i) => {
               const d = progress * count - i;
               const opacity = clamp01(1 - Math.abs(d) * 1.7);
@@ -139,10 +152,10 @@ function StoryInteractive() {
                     visibility: opacity <= 0.01 ? "hidden" : "visible",
                   }}
                 >
-                  {i === 0 ? (
-                    <IslandMotif className="island-bob mb-1 w-28 self-start sm:w-36 lg:hidden" />
-                  ) : null}
-                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-blossom-600">
+                  <span aria-hidden="true" className="pointer-events-none absolute -top-6 right-0 select-none font-display text-[7rem] font-extrabold leading-none text-ink/[0.05] lg:text-[10rem]">
+                    {String(i).padStart(2, "0")}
+                  </span>
+                  <p className="atlas-eyebrow text-base sm:text-lg">
                     {ch.kicker ?? ch.eyebrow ?? ch.vineLabel}
                   </p>
                   {i === 0 ? (
@@ -169,9 +182,10 @@ function StoryInteractive() {
                   </p>
 
                   {ch.specs ? (
-                    <dl className="mt-9 grid max-w-xl grid-cols-2 gap-x-8 gap-y-5">
+                    <dl className="mt-7 grid max-w-xl grid-cols-2 gap-x-8 gap-y-5">
                       {ch.specs.map((s) => (
-                        <div key={s.label} className="border-t border-ink/10 pt-3">
+                        <div key={s.label} className="pt-3">
+                          <div className="spec-rule mb-3" style={{ transform: `scaleX(${clamp01(d * 2.2)})` }} />
                           <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-soft">
                             {s.label}
                           </dt>
@@ -255,19 +269,29 @@ function StoryInteractive() {
             <div
               className="relative transition-transform duration-300"
               style={{
-                transform: `translateY(${(-progress * 26).toFixed(1)}px) scale(${(0.84 + progress * 0.3).toFixed(3)})`,
+                transform: `translate(${(-par.x * 18).toFixed(1)}px, ${(-progress * 26 - par.y * 14).toFixed(1)}px) scale(${(0.86 + progress * 0.26).toFixed(3)})`,
               }}
             >
               <div className="island-bob">
-                <IslandMotif dome={active >= 2} className="w-[30rem] max-w-full" />
+                <AtlasIsland progress={progress} className="w-[32rem] max-w-full" />
               </div>
             </div>
-            <p className="absolute -bottom-2 left-1/2 w-max -translate-x-1/2 font-fraunces-italic text-base text-ink-soft">
+            <p className="atlas-eyebrow absolute -bottom-4 left-1/2 w-max -translate-x-1/2 text-lg">
               {chapters[active].annotation}
             </p>
           </div>
         </div>
 
+        {/* Story vine (desktop) */}
+        <div className="absolute right-7 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-1 lg:flex" aria-hidden="false">
+          <span className="absolute left-1/2 top-2 bottom-2 w-px -translate-x-1/2 bg-ink/15" aria-hidden="true" />
+          <span className="absolute left-1/2 top-2 w-[2px] -translate-x-1/2 rounded bg-blossom-600 transition-[height] duration-300" style={{ height: `${progress * 92}%` }} aria-hidden="true" />
+          {chapters.map((ch, i) => (
+            <button key={ch.id} type="button" onClick={() => goToChapter(i)} aria-label={`Go to ${ch.vineLabel}`} className="relative z-10 grid h-9 w-9 place-items-center">
+              <span className={cn("block rounded-[80%_4px_80%_4px] transition-all duration-500", i === active ? "h-4 w-4 rotate-45 bg-blossom-600" : i < active ? "h-3 w-3 rotate-45 bg-blossom-400" : "h-2.5 w-2.5 rotate-45 bg-ink/25")} />
+            </button>
+          ))}
+        </div>
         {/* Progress rail */}
         <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-8">
           {chapters.map((ch, i) => (

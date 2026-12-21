@@ -130,10 +130,12 @@ export function PlanCard({
     <article
       data-plan-id={plan.id}
       className={cn(
-        "relative flex flex-col transition-transform duration-300 hover:-translate-y-1.5",
+        "hanging-tag relative flex flex-col pt-4",
         className,
       )}
     >
+      <span className="tag-string" aria-hidden="true" />
+      <span className="tag-hole" aria-hidden="true" />
       <div className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 z-20">
         <WashiTape
           rotation={plan.ourPick ? -2 : 4}

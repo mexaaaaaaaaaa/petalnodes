@@ -50,10 +50,11 @@ describe("Sketch kit components", () => {
     });
   });
 
-  it("RoughBox renders a clean card with its children", () => {
+  it("RoughBox renders an atlas stitched card with its children", () => {
     const html = renderToStaticMarkup(<RoughBox seed={42}><span>One</span></RoughBox>);
     assert.ok(html.includes("One"));
-    assert.ok(html.includes("rounded-lg"));
+    assert.ok(html.includes("atlas-card"));
+    assert.ok(html.includes("stitch"));
     assert.ok(!html.includes("<svg"));
   });
 

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { finalCta } from "@/content";
 import { RoughBox, StickerButton } from "@/components/sketch";
-import { PetalMark } from "@/components/layout/PetalMark";
+import { AtlasIsland } from "@/components/layout/AtlasIsland";
 
 export function FinalCTA() {
   return (
@@ -18,13 +18,13 @@ export function FinalCTA() {
       >
         <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
           <div className="shrink-0 flex justify-center">
-            <PetalMark size={96} className="text-blossom-600" />
+            <AtlasIsland progress={1} className="w-44 md:w-56" />
           </div>
 
           <div className="text-center md:text-left flex-1">
             <h2
               id="final-cta-heading"
-              className="font-display-tight text-3xl md:text-5xl text-ink"
+              className="font-display-tight text-4xl md:text-6xl text-ink"
             >
               {finalCta.heading}
             </h2>

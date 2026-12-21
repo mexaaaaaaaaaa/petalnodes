@@ -1,5 +1,5 @@
 import * as React from "react";
-import { IslandMotif } from "./IslandMotif";
+import { AtlasIsland } from "./AtlasIsland";
 
 const SESSION_KEY = "petalnodes-entry-seen";
 const PANELS = [0, 1, 2, 3, 4];
@@ -42,7 +42,7 @@ export function EntryCurtain() {
     let raf = 0;
     const timers: number[] = [];
     const start = performance.now();
-    const DURATION = 1250;
+    const DURATION = 1400;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / DURATION);
@@ -92,7 +92,13 @@ export function EntryCurtain() {
         ))}
       </div>
       <div className="entry-curtain__content">
-        <IslandMotif className="island-bob w-56 sm:w-64" />
+        <div className="relative grid place-items-center">
+          <svg viewBox="0 0 300 300" className="w-64 sm:w-72" aria-hidden="true">
+            <circle cx="150" cy="150" r="132" fill="none" stroke="#e4d6c1" strokeWidth="7" strokeLinecap="round" strokeDasharray="760 90" transform="rotate(115 150 150)" />
+            <circle cx="150" cy="150" r="132" fill="none" stroke="#251a30" strokeWidth="7" strokeLinecap="round" pathLength={100} strokeDasharray={`${pct * 0.9} 100`} transform="rotate(115 150 150)" style={{ transition: "stroke-dasharray 90ms linear" }} />
+          </svg>
+          <AtlasIsland progress={0.25 + pct / 140} className="island-bob absolute w-44 sm:w-52" />
+        </div>
         <div>
           <p className="font-fraunces-italic text-3xl text-ink sm:text-4xl">
             {captionFor(pct)}

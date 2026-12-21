@@ -35,7 +35,7 @@ export function RoughBox({
   return (
     <div
       className={cn(
-        "relative rounded-lg border-[1.5px] border-ink/70 shadow-[4px_4px_0_rgba(37,26,48,0.12)]",
+        "atlas-card stitch relative rounded-[4px] border-[1.5px] border-ink/80 shadow-[5px_6px_0_rgba(37,26,48,0.14)]",
         bg,
         padding,
         className,

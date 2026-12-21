@@ -2,14 +2,7 @@ import * as React from "react";
 import { Link } from "react-router-dom";
 import { highlightPlanIds, plans, plansSection } from "@/content";
 import { PlanCard } from "@/sections/plans/PlanCard";
-import { PetalMark } from "@/components/layout/PetalMark";
-
-const STATS = [
-  { value: "₹59/mo", label: "Minecraft plans from" },
-  { value: "3 regions", label: "Singapore · Miami · India" },
-  { value: "Daily", label: "Backups included" },
-  { value: "24GB", label: "Up to Sakura tier" },
-];
+import { AtlasIsland } from "@/components/layout/AtlasIsland";
 
 export function PlansHighlight() {
   const featuredPlans = React.useMemo(
@@ -42,22 +35,11 @@ export function PlansHighlight() {
           </p>
         </div>
 
-        <div className="relative overflow-hidden rounded-[1.75rem] bg-[#241a2b] p-7 text-[#f7efe6]">
-          <PetalMark
-            size={120}
-            className="pointer-events-none absolute -right-6 -top-6 text-blossom-400/25"
-          />
-          <dl className="relative grid grid-cols-2 gap-x-6 gap-y-6">
-            {STATS.map((s) => (
-              <div key={s.label}>
-                <dd className="font-display text-2xl font-bold">{s.value}</dd>
-                <dt className="mt-1 text-[13px] text-[#f7efe6]/60">{s.label}</dt>
-              </div>
-            ))}
-          </dl>
+        <div className="relative rotate-[-2deg] border-[1.5px] border-ink/80 bg-white p-4 pb-3 shadow-[6px_8px_0_rgba(37,26,48,0.16)]">
+          <AtlasIsland progress={1} className="w-full" />
+          <p className="atlas-eyebrow mt-1 text-center text-lg">your world, day 1 of forever</p>
         </div>
       </div>
-
       <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
         {featuredPlans.map((plan) => (
           <PlanCard
@@ -94,6 +76,11 @@ export function PlansHighlight() {
         >
           Petal &amp; Bloom Discord rewards →
         </Link>
+      </div>
+          <div aria-hidden="true" className="mt-16 overflow-hidden border-y-[1.5px] border-ink/70 bg-blossom-50 py-3">
+        <div className="marquee-track gap-10 pr-10 font-display text-sm font-bold uppercase tracking-[0.18em] text-ink">
+          {[0,1].map((k)=>(<span key={k} className="flex gap-10">{["Paper","Purpur","Fabric","Java & Bedrock","NVMe","Daily backups","DDoS protection","Singapore","Miami","India"].map((w)=>(<span key={w} className="flex items-center gap-10">{w}<span className="text-blossom-600">✿</span></span>))}</span>))}
+        </div>
       </div>
     </section>
   );

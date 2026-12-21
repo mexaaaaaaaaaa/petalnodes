@@ -12,7 +12,7 @@ export function HostingCategories() {
       className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 md:py-16"
     >
       <div className="max-w-2xl mb-10">
-        <p className="font-handwriting text-lg font-semibold text-blossom-600 mb-1">
+        <p className="atlas-eyebrow text-xl mb-1">
           three ways to grow
         </p>
         <h2

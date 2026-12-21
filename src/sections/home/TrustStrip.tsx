@@ -39,6 +39,40 @@ function TinyWorldMap() {
   );
 }
 
+
+function RouteMap() {
+  const pins = [
+    { x: 150, y: 118, label: "Miami", sub: "USA" },
+    { x: 560, y: 108, label: "India", sub: "IN" },
+    { x: 640, y: 168, label: "Singapore", sub: "SG" },
+  ];
+  return (
+    <div className="stitch relative mb-12 overflow-hidden rounded-[4px] border-[1.5px] border-ink/80 bg-[#fffdf7] px-4 py-6 shadow-[5px_6px_0_rgba(37,26,48,0.14)] sm:px-8">
+      <p className="atlas-eyebrow text-xl">the atlas — three harbours for your world</p>
+      <svg viewBox="0 0 800 260" className="mt-2 w-full" role="img" aria-label="Route map connecting Miami, India and Singapore">
+        <g fill="#f1e7d6" stroke="#251a30" strokeWidth="1.6" strokeLinejoin="round">
+          <path d="M60 90 C110 55 190 55 215 95 C200 130 175 145 195 200 C150 190 105 160 82 125 Z" />
+          <path d="M360 70 C450 45 620 55 720 95 C740 135 680 165 620 168 C560 160 520 195 470 188 C420 165 380 120 360 70 Z" />
+          <path d="M600 195 C640 190 680 205 672 232 C640 240 605 225 600 195 Z" />
+        </g>
+        <g fill="none" stroke="#d81e5b" strokeWidth="2.2" strokeLinecap="round">
+          <path className="route-dash" d="M150 118 C320 30 470 40 560 108" />
+          <path className="route-dash" d="M560 108 C600 125 625 145 640 168" />
+          <path className="route-dash" d="M150 118 C350 220 540 225 640 168" opacity="0.55" />
+        </g>
+        {pins.map((pin) => (
+          <g key={pin.label}>
+            <circle cx={pin.x} cy={pin.y} r="14" fill="#ffc9d6" opacity="0.7" />
+            <circle cx={pin.x} cy={pin.y} r="6" fill="#d81e5b" stroke="#fffdf7" strokeWidth="2" />
+            <text x={pin.x} y={pin.y - 24} textAnchor="middle" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="800" fontSize="19" fill="#251a30">{pin.label}</text>
+            <text x={pin.x} y={pin.y + 32} textAnchor="middle" fontFamily="Pixelify Sans, sans-serif" fontSize="13" fill="#6f6472">{pin.sub}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 const ITEM_LAYOUT = [
   { rot: "-2deg", sizeClass: "md:pt-1" },
   { rot: "1.8deg", sizeClass: "md:-mt-2" },
@@ -61,6 +95,7 @@ export function TrustStrip() {
         </h2>
       </div>
 
+      <RouteMap />
       {/* Four varied-rotation hand-drawn items in a loose row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 items-start">
         {trust.items.map((item, idx) => {

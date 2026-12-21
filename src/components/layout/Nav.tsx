@@ -84,7 +84,7 @@ export function Nav() {
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "relative shrink-0 whitespace-nowrap py-1 transition-colors hover:text-ink",
+                    "relative shrink-0 nav-squiggle whitespace-nowrap py-1 transition-colors hover:text-ink",
                     "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:origin-left after:rounded-full after:bg-blossom-600 after:transition-transform after:duration-300",
                     active
                       ? "font-semibold text-ink after:scale-x-100"
@@ -107,7 +107,7 @@ export function Nav() {
                     if (todo) e.preventDefault();
                   }}
                   title={todo && isDev ? "TODO: link" : undefined}
-                  className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap py-1 transition-colors hover:text-ink"
+                  className="inline-flex shrink-0 items-center gap-0.5 nav-squiggle whitespace-nowrap py-1 transition-colors hover:text-ink"
                 >
                   {item.label}
                   <ArrowUpRight className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />

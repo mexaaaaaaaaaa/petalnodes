@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { links, story } from "@/content";
 import { StickerButton } from "@/components/sketch";
-import { PetalMark } from "@/components/layout/PetalMark";
+import { AtlasIsland } from "@/components/layout/AtlasIsland";
 
 /** Readable stacked version for reduced-motion / static quality tier. */
 export function StoryStatic() {
@@ -13,9 +13,7 @@ export function StoryStatic() {
           id={`chapter-${ch.id}`}
           className="mx-auto max-w-4xl px-5 py-14 sm:px-8 md:py-20"
         >
-          {i === 0 ? (
-            <PetalMark size={44} className="mb-8 text-blossom-600" />
-          ) : null}
+          <AtlasIsland progress={i / (story.chapters.length - 1)} className="mb-6 w-64 max-w-full" />
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blossom-600">
             {ch.kicker ?? ch.eyebrow ?? ch.vineLabel}
           </p>
