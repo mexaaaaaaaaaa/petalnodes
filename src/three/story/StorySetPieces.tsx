@@ -127,18 +127,9 @@ export function ShieldDomeAndAttacks({
   domeRadius?: number;
 }) {
   const domeRef = React.useRef<THREE.Mesh | null>(null);
+  const rimRef = React.useRef<THREE.Mesh | null>(null);
   const attackMeshRef = React.useRef<THREE.InstancedMesh | null>(null);
   const sparkMeshRef = React.useRef<THREE.InstancedMesh | null>(null);
-
-  const domeUniforms = React.useMemo(
-    () => ({
-      uReveal: { value: 0 },
-      uFade: { value: 1 },
-      uShimmer: { value: 0 },
-      uTime: { value: 0 },
-    }),
-    [],
-  );
 
   // Deterministic attack particle trajectories
   const attacks = React.useMemo(() => {
@@ -156,6 +147,19 @@ export function ShieldDomeAndAttacks({
       };
     });
   }, []);
+
+  const domeUniforms = React.useMemo(
+    () => ({
+      uReveal: { value: 0 },
+      uFade: { value: 1 },
+      uShimmer: { value: 0 },
+      uTime: { value: 0 },
+      // Impact points/phases so the dome surface flashes where meteors bounce
+      uAttackDirs: { value: attacks.map((a) => a.dir) },
+      uAttackPhases: { value: attacks.map((a) => a.phaseOffset) },
+    }),
+    [attacks],
+  );
 
   useFrame(({ clock }) => {
     const p = storyStore.progress;
@@ -176,6 +180,11 @@ export function ShieldDomeAndAttacks({
     const active = reveal > 0.02 && fade > 0.02;
     if (domeRef.current) {
       domeRef.current.visible = active;
+    }
+    if (rimRef.current) {
+      rimRef.current.visible = active;
+      const rimMat = rimRef.current.material as THREE.MeshBasicMaterial;
+      rimMat.opacity = 0.85 * reveal * fade;
     }
 
     // Attack cubes fly in and bounce off the dome during Shield
@@ -226,12 +235,18 @@ export function ShieldDomeAndAttacks({
 
   return (
     <group>
-      <mesh ref={domeRef} position={[0, 0.5, 0]}>
-        <icosahedronGeometry args={[domeRadius, 2]} />
+      {/*
+        depthWrite stays ON and renderOrder is high on purpose: the dome is a
+        real world surface, so the sketch post-pass must see its depth.
+        With depthWrite off, dome pixels over the sky read as "sky" there and
+        get washed back to paper cream — the silhouette vanished (QA fail).
+      */}
+      <mesh ref={domeRef} position={[0, 0.5, 0]} renderOrder={20}>
+        <sphereGeometry args={[domeRadius, 72, 40, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
         <shaderMaterial
           transparent
-          depthWrite={false}
-          side={THREE.DoubleSide}
+          depthWrite
+          side={THREE.FrontSide}
           uniforms={domeUniforms}
           vertexShader={`
             varying vec3 vNormalDir;
@@ -250,29 +265,104 @@ export function ShieldDomeAndAttacks({
             uniform float uFade;
             uniform float uShimmer;
             uniform float uTime;
+            uniform vec3 uAttackDirs[18];
+            uniform float uAttackPhases[18];
             varying vec3 vNormalDir;
             varying vec3 vViewDir;
             varying vec3 vLocalPos;
+
+            float hash12(vec2 p) {
+              vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+              p3 += dot(p3, p3.yzx + 33.33);
+              return fract((p3.x + p3.y) * p3.z);
+            }
+
             void main() {
-              // Hemisphere from base (-2) to top (+domeRadius)
-              float hNorm = clamp((vLocalPos.y + 3.0) / 19.0, 0.0, 1.0);
+              // Hemisphere from base (-3) to top (+domeRadius)
+              float hNorm = clamp((vLocalPos.y + 3.0) / 19.5, 0.0, 1.0);
               if (vLocalPos.y < -3.0) discard;
               float growMask = 1.0 - smoothstep(uReveal - 0.14, uReveal + 0.02, hNorm);
               if (growMask <= 0.01) discard;
+              // Bright leading edge while the dome grows bottom-up
+              float growEdge = exp(-pow((hNorm - uReveal) * 22.0, 2.0)) * step(uReveal, 0.99);
 
-              float fresnel = pow(1.0 - abs(dot(vNormalDir, vViewDir)), 1.55);
-              // Subtle petal-hex cell shimmer
-              float cell = sin(vLocalPos.x * 2.2) * cos(vLocalPos.y * 2.2) * sin(vLocalPos.z * 2.2);
+              vec3 dir = normalize(vLocalPos);
+              float ndv = abs(dot(normalize(vNormalDir), normalize(vViewDir)));
+              float fresnelRaw = 1.0 - ndv;
+              // Strong rim band: the silhouette must read against cream paper
+              float rimBand = smoothstep(0.32, 0.92, fresnelRaw);
+              float rimCore = pow(fresnelRaw, 3.0);
+
+              // Tessellated panel cells (offset rows, geodesic-dome feel,
+              // soft plum-pink seams — not a wireframe cage)
+              float lon = atan(dir.z, dir.x);
+              float latNorm = clamp((asin(clamp(dir.y, -1.0, 1.0)) + 0.19) / 1.76, 0.0, 1.0);
+              float rows = 13.0;
+              float cols = 30.0;
+              float rowId = floor(latNorm * rows);
+              vec2 grid = vec2(
+                lon / 6.2831853 * cols + mod(rowId, 2.0) * 0.5,
+                latNorm * rows
+              );
+              vec2 cellId = floor(grid);
+              vec2 f = fract(grid);
+              float edgeDist = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+              float aa = fwidth(edgeDist) * 1.4 + 0.015;
+              float seam = 1.0 - smoothstep(0.0, aa + 0.045, edgeDist);
+              seam *= 1.0 - smoothstep(0.9, 1.0, latNorm); // avoid pole pinching
+              float cellTint = hash12(cellId) * 0.09;
+              float pulse = 0.5 + 0.5 * sin(latNorm * 18.0 - uTime * 1.6);
+
+              // Meteor impact flashes, synced with the bouncing attack cubes
+              float flash = 0.0;
+              for (int i = 0; i < 18; i++) {
+                float cycle = fract(uTime * 0.62 + uAttackPhases[i]);
+                float sinceHit = cycle - 0.48;
+                if (sinceHit > 0.0 && sinceHit < 0.3) {
+                  float ang = acos(clamp(dot(dir, uAttackDirs[i]), -1.0, 1.0));
+                  float ring = exp(-pow((ang - sinceHit * 1.15) * 9.0, 2.0));
+                  float core = exp(-ang * ang * 90.0);
+                  flash += (core * 1.2 + ring * 0.7) * (1.0 - sinceHit / 0.3);
+                }
+              }
+              flash = clamp(flash, 0.0, 1.4);
+
               float shimmerBand = exp(-pow((hNorm - uShimmer) * 7.0, 2.0)) * step(0.01, uShimmer);
 
-              vec3 basePink = vec3(0.96, 0.34, 0.56);
-              vec3 rimPink  = vec3(1.45, 0.62, 0.85);  // Emissive bloom rim
-              vec3 col = mix(basePink, rimPink, clamp(fresnel + shimmerBand * 0.9, 0.0, 1.0));
-              float alpha = clamp(0.58 + fresnel * 0.95 + abs(cell) * 0.1 + shimmerBand * 0.5, 0.0, 0.96) * growMask * uFade;
+              vec3 basePink = vec3(0.93, 0.30, 0.52);
+              vec3 rimPink  = vec3(0.82, 0.10, 0.36);  // deep, not washed emissive
+              vec3 seamPink = vec3(0.55, 0.07, 0.29);
+              vec3 flashCol = vec3(1.35, 0.85, 0.55);
+
+              vec3 col = mix(basePink, rimPink, clamp(rimBand * 0.9 + rimCore * 0.4, 0.0, 1.0));
+              col = mix(col, seamPink, seam * 0.75);
+              col += cellTint + pulse * 0.025;
+              col = mix(col, flashCol, clamp(flash, 0.0, 1.0) * 0.85);
+              col = mix(col, vec3(1.1, 0.55, 0.7), growEdge * 0.6);
+
+              float alpha = 0.24
+                + rimBand * 0.52
+                + rimCore * 0.22
+                + seam * 0.34
+                + flash * 0.45
+                + growEdge * 0.45
+                + shimmerBand * 0.35;
+              alpha = clamp(alpha, 0.0, 0.94) * growMask * uFade;
               gl_FragColor = vec4(col, alpha);
             }
           `}
         />
+      </mesh>
+
+      {/* Glowing base ring where the dome meets the island */}
+      <mesh
+        ref={rimRef}
+        position={[0, -2.35, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        renderOrder={21}
+      >
+        <torusGeometry args={[Math.sqrt(Math.max(1, domeRadius * domeRadius - 9)), 0.14, 10, 96]} />
+        <meshBasicMaterial color="#D81E5B" transparent opacity={0} depthWrite={false} />
       </mesh>
 
 
