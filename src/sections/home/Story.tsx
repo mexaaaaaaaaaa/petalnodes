@@ -137,7 +137,7 @@ function StoryInteractive() {
             visibility: heroOut >= 1 ? "hidden" : "visible",
           }}
         >
-          <p className="font-handwriting text-base font-bold text-blossom-600 sm:text-lg">
+          <p className="font-handwriting max-w-[34ch] text-[15px] font-bold leading-snug text-blossom-600 sm:text-lg">
             {chapters[0].eyebrow}
           </p>
           <h1 className="font-display-tight mt-3 text-[13vw] leading-[0.98] text-ink sm:text-7xl lg:text-[92px]">
@@ -147,7 +147,7 @@ function StoryInteractive() {
             <span className="line-mask" style={{ "--rise-delay": 1 } as React.CSSProperties}>
               <span>
                 Grow a{" "}
-                <span className="font-fraunces-italic font-medium text-blossom-600">world.</span>
+                <span className="hand-oval font-fraunces-italic font-medium text-blossom-600">world.<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength={100} d="M50 3 C78 1 97 8 96 20 C95 33 72 39 46 38 C20 37 3 31 4 19 C5 8 26 2 54 4" /></svg></span>
               </span>
             </span>
           </h1>
@@ -219,8 +219,10 @@ function StoryInteractive() {
           const range = CHAPTER_RANGES[i];
           if (ch.id === "bloom") return null; // caption lives in the card
           const o =
-            seg(p, range.start + 0.02, range.start + 0.07) *
-            (1 - seg(p, range.end - 0.03, range.end + 0.01));
+            ch.id === "seed"
+              ? seg(p, 0.005, 0.03) * (1 - seg(p, 0.04, 0.075))
+              : seg(p, range.start + 0.02, range.start + 0.07) *
+                (1 - seg(p, range.end - 0.03, range.end + 0.01));
           if (o <= 0.01) return null;
           const side = i === 0 ? "right" : SIDES[ch.id] === "left" ? "right" : "left";
           return (
@@ -228,8 +230,10 @@ function StoryInteractive() {
               key={ch.id}
               aria-hidden="true"
               className={cn(
-                "font-handwriting pointer-events-none absolute z-10 max-w-[210px] text-center text-[17px] font-bold leading-snug text-ink/80 lg:max-w-[240px] lg:text-xl",
-                "left-[calc(50%-105px)] top-[41%] lg:top-[21%]",
+                "font-handwriting pointer-events-none absolute z-10 max-w-[200px] text-center text-[15px] font-bold leading-snug text-ink/85 lg:max-w-[240px] lg:text-xl",
+                ch.id === "seed"
+                  ? "left-[calc(50%-100px)] top-[43%] lg:top-[21%]"
+                  : "left-[calc(50%-100px)] top-[8.5%] lg:top-[21%]",
                 side === "right" ? "lg:left-auto lg:right-[16%]" : "lg:left-[16%]",
               )}
               style={{ opacity: o, transform: `rotate(-3deg)` }}
@@ -291,7 +295,7 @@ function StoryInteractive() {
                 <div
                   key={i}
                   className="noren-panel relative flex-1"
-                  style={{ transform: `translateY(${(1 - t) * -102}%)` }}
+                  style={{ backgroundColor: "#d81e5b", transform: `translateY(${(1 - t) * -102}%)` }}
                 >
                   <span className="absolute left-1/2 top-[38%] grid h-16 w-16 -translate-x-1/2 place-items-center rounded-full border-2 border-[#fbf3e4]/90 text-3xl text-[#fbf3e4]">
                     ✿

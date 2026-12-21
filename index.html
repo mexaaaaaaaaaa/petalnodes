@@ -53,8 +53,18 @@
       rel="stylesheet"
     />
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="background:#fbf3e4;margin:0">
+    <div id="root">
+      <!-- Static first-paint loader; React replaces this on mount. -->
+      <div style="position:fixed;inset:0;display:grid;place-items:center;background:#fbf3e4;font-family:'Shantell Sans',cursive;color:#251a30;text-align:center">
+        <div>
+          <div style="font-size:44px;line-height:1">✿</div>
+          <p style="font-size:30px;font-weight:700;margin:14px 0 4px">planting your world</p>
+          <p style="font-family:Inter,sans-serif;font-size:15px;color:#5b4a5e;margin:0">warming the lanterns.</p>
+          <p style="font-size:20px;font-weight:700;color:#d81e5b;margin:12px 0 0">4%</p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

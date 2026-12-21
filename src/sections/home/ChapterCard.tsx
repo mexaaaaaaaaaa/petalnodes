@@ -51,13 +51,13 @@ export function ChapterCard({
         className="absolute inset-0 rounded-[4px] border-[1.5px] border-ink/70 bg-[#f3e7d3]"
         style={{ transform: `rotate(${side === "left" ? -2.2 : 2.2}deg) translate(${side === "left" ? -7 : 7}px, 9px)` }}
       />
-      <article className="paper-card relative flex max-h-[52svh] flex-col overflow-hidden px-5 pb-5 pt-6 sm:px-6 lg:max-h-none lg:min-h-[540px] lg:px-7 lg:pb-7 lg:pt-8">
+      <article className="paper-card relative flex max-h-[58svh] flex-col overflow-hidden px-4 pb-4 pt-5 sm:px-6 lg:max-h-none lg:min-h-[540px] lg:px-7 lg:pb-7 lg:pt-8">
         <div aria-hidden="true" className="absolute -top-1 left-1/2 z-20 -translate-x-1/2">
           <WashiTape rotation={side === "left" ? -4 : 4} length={92} color="#f6b8cb" />
         </div>
 
         <div style={block(0)} className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[1.5px] border-ink/70 bg-blossom-50 text-blossom-600">
+          <span className="grid h-8 w-8 shrink-0 lg:h-9 lg:w-9 place-items-center rounded-full border-[1.5px] border-ink/70 bg-blossom-50 text-blossom-600">
             <HandIcon name={icon} size={20} />
           </span>
           <p className="font-handwriting text-[15px] font-bold uppercase tracking-[0.14em] text-blossom-600 sm:text-base">
@@ -67,26 +67,26 @@ export function ChapterCard({
 
         <h2
           style={block(1)}
-          className="font-display-tight mt-3 text-[27px] leading-[1.05] text-ink sm:text-[34px] lg:mt-4 lg:text-[40px]"
+          className="font-display-tight mt-2 text-[24px] leading-[1.05] text-ink sm:text-[34px] lg:mt-4 lg:text-[40px]"
         >
           {chapter.heading}
         </h2>
 
         <p
           style={block(2)}
-          className="mt-2.5 line-clamp-3 text-[14.5px] leading-relaxed text-ink-soft sm:text-[15.5px] lg:mt-3 lg:line-clamp-none lg:text-base"
+          className="mt-2 text-[13.5px] leading-snug text-ink-soft sm:text-[15.5px] lg:mt-3 lg:text-base lg:leading-relaxed"
         >
           {chapter.body}
         </p>
 
-        <div style={block(3)} className="mt-4 lg:mt-5">
+        <div style={block(3)} className="mt-3 lg:mt-5">
           <ChapterWidget id={chapter.id} active={active} />
         </div>
 
         {chapter.specs && chapter.specs.length > 0 ? (
-          <dl style={block(4)} className="mt-4 space-y-1.5 lg:mt-5 lg:space-y-2.5">
-            {chapter.specs.map((spec) => (
-              <div key={spec.label} className="flex items-baseline gap-2">
+          <dl style={block(4)} className="mt-3 space-y-1.5 lg:mt-5 lg:space-y-2.5">
+            {chapter.specs.map((spec, specIdx) => (
+              <div key={spec.label} className={specIdx >= 2 ? "hidden items-baseline gap-2 lg:flex" : "flex items-baseline gap-2"}>
                 <dt className="shrink-0 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-soft">
                   {spec.label}
                 </dt>
@@ -100,7 +100,7 @@ export function ChapterCard({
         ) : null}
 
         {chapter.panelLoaders ? (
-          <p style={block(4)} className="mt-4 text-sm font-semibold text-ink-soft lg:mt-5">
+          <p style={block(4)} className="mt-3 text-[13px] lg:text-sm font-semibold text-ink-soft lg:mt-5">
             {chapter.panelLoaders.join(" · ")}
             {chapter.panelName ? (
               <span className="block font-handwriting text-base text-blossom-600">
@@ -111,7 +111,7 @@ export function ChapterCard({
         ) : null}
 
         {chapter.ctaLabel ? (
-          <div style={block(5)} className="mt-5 lg:mt-auto lg:pt-6">
+          <div style={block(5)} className="mt-4 lg:mt-auto lg:pt-6">
             <StickerButton variant="primary" size="lg" onClick={onPickPlanClick} className="w-full sm:w-auto">
               {chapter.ctaLabel}
             </StickerButton>

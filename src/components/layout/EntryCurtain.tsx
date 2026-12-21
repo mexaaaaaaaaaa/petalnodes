@@ -21,7 +21,7 @@ export function EntryCurtain() {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return "done";
     return "loading";
   });
-  const [pct, setPct] = React.useState(0);
+  const [pct, setPct] = React.useState(4);
 
   React.useEffect(() => {
     if (phase === "done") return;
@@ -81,7 +81,7 @@ export function EntryCurtain() {
         style={{ transform: phase === "opening" ? "translateY(-14px)" : "none" }}
       >
         <div className="relative">
-          <AtlasIsland progress={0.3 + pct / 150} className="island-bob w-52 sm:w-60" />
+          <AtlasIsland progress={0.3 + pct / 150} className="island-bob w-60 sm:w-64" />
           {/* mascot watering the sprout */}
           <svg viewBox="0 0 64 64" className="absolute -bottom-1 -right-8 w-14" aria-hidden="true">
             <rect x="22" y="26" width="22" height="22" rx="3" fill="#fff7ee" stroke="#251a30" strokeWidth="2" />

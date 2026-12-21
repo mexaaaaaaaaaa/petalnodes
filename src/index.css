@@ -568,7 +568,7 @@ html, body {
   border: 1.5px solid rgba(37, 26, 48, 0.75);
   border-radius: 4px;
   background: #fffaf0;
-  padding: 12px 14px;
+  padding: 9px 11px;
   box-shadow: 3px 3px 0 rgba(37, 26, 48, 0.16);
 }
 .widget-label {
@@ -597,9 +597,8 @@ html, body {
 
 /* ---------- Noren wipe + house interior ---------- */
 .noren-panel {
-  background:
-    repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 3px, transparent 3px 7px),
-    linear-gradient(180deg, #e85d8a, #d81e5b 78%, #b9154c);
+  background-color: #d81e5b;
+  background-image: linear-gradient(180deg, #e85d8a, #d81e5b 78%, #b9154c);
   border-right: 2px solid rgba(251, 243, 228, 0.55);
   box-shadow: inset -14px 0 22px -14px rgba(37, 26, 48, 0.55);
 }
@@ -633,3 +632,18 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .typing-dot { animation: none !important; }
 }
+
+@media (min-width:1024px){.widget-box{padding:12px 14px}}
+/* 21st.dev-inspired: hand-drawn oval around a word */
+.hand-oval{position:relative;display:inline-block;padding:0 .18em}
+.hand-oval svg{position:absolute;inset:-22% -4%;width:108%;height:144%;overflow:visible;pointer-events:none}
+.hand-oval path{fill:none;stroke:#ff8fab;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:oval-draw 1.1s var(--ease-out-expo) .55s forwards}
+@keyframes oval-draw{to{stroke-dashoffset:0}}
+/* curved marquee divider */
+.curve-marquee{overflow:hidden;background:#fbf3e4;padding:10px 0 2px}
+.curve-marquee text{font-family:var(--font-display,inherit);font-weight:800;letter-spacing:.22em;text-transform:uppercase;fill:#251a30}
+.curve-marquee .petal-sep{fill:#d81e5b}
+/* slow border-beam glint on OUR PICK scroll */
+.scroll-paper--pick::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,143,171,.34) 50%,transparent 58%);background-size:260% 100%;animation:beam-glint 5.5s ease-in-out infinite}
+@keyframes beam-glint{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){.hand-oval path{animation:none;stroke-dashoffset:0}.scroll-paper--pick::after{animation:none}}

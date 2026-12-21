@@ -21,12 +21,12 @@ export function PlansHighlight() {
     <section
       id="plans-highlight"
       aria-labelledby="plans-highlight-heading"
-      className="interior-bg relative overflow-hidden"
+      className="interior-bg relative scroll-mt-24 overflow-hidden"
     >
       {/* shoji screen glow, left */}
       <div aria-hidden="true" className="interior-shoji pointer-events-none absolute -left-16 top-0 h-[720px] w-[420px] opacity-50 [mask-image:linear-gradient(180deg,black,transparent)]" />
       {/* round sunset window, right */}
-      <div aria-hidden="true" className="interior-window pointer-events-none absolute -right-10 top-6 h-72 w-72 rounded-full opacity-100 sm:right-16 sm:h-96 sm:w-96" />
+      <div aria-hidden="true" className="interior-window pointer-events-none absolute -right-28 top-10 h-56 w-56 rounded-full opacity-35 sm:-right-10 sm:top-6 sm:h-96 sm:w-96 sm:opacity-70 md:right-16 md:opacity-100" />
       {/* tatami floor lines */}
       <div
         aria-hidden="true"
@@ -41,7 +41,7 @@ export function PlansHighlight() {
 
       <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-16 sm:px-8 md:pb-16 md:pt-20">
         <div className="grid items-end gap-10 md:grid-cols-[1.2fr_0.8fr]">
-          <div className="max-w-xl">
+          <div className="relative z-10 max-w-xl [text-shadow:0_1px_12px_rgba(37,20,32,0.55)]">
             <p className="font-handwriting text-lg font-bold text-[#ffc9d6]">
               inside the house · minecraft hosting
             </p>

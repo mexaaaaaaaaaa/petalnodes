@@ -84,8 +84,8 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     abs(sketchLuma(cU) - sketchLuma(cD))
   );
 
-  float edgeStrength = smoothstep(0.14, 0.45, depthEdge * 1.2 + silEdge * 0.32)
-                     + smoothstep(0.16, 0.36, lDiff) * 0.55;
+  float edgeStrength = smoothstep(0.08, 0.34, depthEdge * 1.5 + silEdge * 0.45)
+                     + smoothstep(0.1, 0.28, lDiff) * 0.8;
   edgeStrength = clamp(edgeStrength, 0.0, 1.0);
   if (isSky) edgeStrength = 0.0;
 
@@ -98,17 +98,17 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   float hatch = 0.0;
   if (!isSky) {
     if (lC < 0.48) {
-      hatch += (1.0 - smoothstep(0.04, 0.16, h1)) * 0.42;
+      hatch += (1.0 - smoothstep(0.04, 0.16, h1)) * 0.62;
     }
     if (lC < 0.24) {
-      hatch += (1.0 - smoothstep(0.04, 0.16, h2)) * 0.38;
+      hatch += (1.0 - smoothstep(0.04, 0.16, h2)) * 0.55;
     }
   }
 
   // Subtle static paper grain
   float grain = (sketchHash(floor(px * 0.75)) - 0.5) * 0.045;
   vec3 sketchCol = paperCol + grain;
-  sketchCol = mix(sketchCol, inkCol, clamp(hatch + edgeStrength * 0.92, 0.0, 0.96));
+  sketchCol = mix(sketchCol, inkCol, clamp(hatch + edgeStrength, 0.0, 0.97));
 
   // World-space reveal sphere with noise-wobbled ~1.5-block watercolor edge
   float reveal = 0.0;

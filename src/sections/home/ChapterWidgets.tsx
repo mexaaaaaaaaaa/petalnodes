@@ -32,7 +32,7 @@ export function TpsWidget({ active }: { active: boolean }) {
           {tps.toFixed(1)}
         </span>
       </div>
-      <svg viewBox="0 0 260 48" className="mt-1 h-12 w-full" aria-hidden="true">
+      <svg viewBox="0 0 260 48" className="mt-1 h-9 w-full lg:h-12" aria-hidden="true">
         <line x1="0" y1="6" x2="260" y2="6" stroke="#d8c7a8" strokeDasharray="3 5" />
         <polyline points={path} fill="none" stroke="#5f9e52" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
@@ -59,7 +59,7 @@ export function HitsWidget({ active }: { active: boolean }) {
           {hits.toLocaleString("en-IN")}
         </span>
       </div>
-      <svg viewBox="0 0 260 56" className="mt-1 h-14 w-full" aria-hidden="true">
+      <svg viewBox="0 0 260 56" className="mt-1 h-10 w-full lg:h-14" aria-hidden="true">
         <path d="M20 52 A 115 115 0 0 1 240 52" fill="none" stroke="#d81e5b" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" opacity="0.75" />
         {[0, 1, 2, 3].map((i) => (
           <circle
@@ -139,7 +139,7 @@ export function ChatWidget({ active }: { active: boolean }) {
   return (
     <div className="widget-box" aria-label="Support preview: Discord chat">
       <span className="widget-label">real humans on Discord</span>
-      <div className="mt-2 flex min-h-[104px] flex-col gap-1.5">
+      <div className="mt-2 flex min-h-[82px] lg:min-h-[104px] flex-col gap-1.5">
         {shown.map((m, i) => (
           <div key={i} className={m.me ? "self-end" : "self-start"}>
             <span
@@ -180,7 +180,7 @@ export function WorldAgeWidget({ active }: { active: boolean }) {
         </span>
       </div>
       <div className="mt-2 flex items-end gap-1" aria-hidden="true">
-        {[14, 22, 18, 30, 26, 38, 34, 46].map((h, i) => (
+        {[10, 16, 13, 22, 19, 28, 25, 34].map((h, i) => (
           <span
             key={i}
             className="w-full rounded-t-[3px] border border-ink/30"

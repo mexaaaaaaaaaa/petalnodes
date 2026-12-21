@@ -78,12 +78,13 @@ const DESKTOP_DIST: [number, number][] = [
 const MOBILE_DIST: [number, number][] = [
   [0, 8.5],
   [0.08, 11],
-  [0.16, 28],
-  [0.28, 52],
-  [0.46, 54],
-  [0.66, 52],
-  [0.86, 51],
-  [0.93, 46],
+  [0.16, 30],
+  [0.28, 54],
+  [0.46, 58],
+  [0.66, 58],
+  [0.8, 62],
+  [0.9, 64],
+  [0.96, 42],
   [1, 15],
 ];
 
@@ -178,7 +179,7 @@ export function CameraRig({
       );
       _pos.copy(_look).addScaledVector(_dir, dist);
       // Island centre ~26% from top during chapters, hero cube ~30%.
-      const lift = lerp(0.2, 0.27, seg(p, 0.08, 0.2)) * (1 - housePush);
+      const lift = lerp(0.24, 0.28, seg(p, 0.08, 0.2)) * (1 - housePush);
       _look.y -= dist * tanHalfFov * lift * 2;
     }
 
