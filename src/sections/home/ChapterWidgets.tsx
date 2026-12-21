@@ -132,8 +132,12 @@ const CHAT: { who: string; text: string; me?: boolean }[] = [
   { who: "you", text: "smooth now, thank you!", me: true },
 ];
 export function ChatWidget({ active }: { active: boolean }) {
-  const [step, setStep] = React.useState(0);
-  useTicker(active, 1500, () => setStep((s) => (s + 1) % (CHAT.length + 2)));
+  // Start with the full conversation visible (never an empty box);
+  // the typing loop replays afterwards, keeping >=2 messages on screen.
+  const [step, setStep] = React.useState(CHAT.length);
+  useTicker(active, 1500, () =>
+    setStep((s) => (s >= CHAT.length + 1 ? 2 : s + 1)),
+  );
   const shown = CHAT.slice(0, Math.min(step, CHAT.length));
   const typing = step < CHAT.length;
   return (
@@ -174,8 +178,8 @@ export function WorldAgeWidget({ active }: { active: boolean }) {
   return (
     <div className="widget-box" aria-label="Your world age timer">
       <div className="flex items-baseline justify-between">
-        <span className="widget-label">your world, growing for</span>
-        <span className="font-pixel text-2xl font-bold tabular-nums text-ink">
+        <span className="widget-label whitespace-nowrap">world age</span>
+        <span className="font-pixel shrink-0 text-2xl font-bold tabular-nums text-ink">
           {hh}:{mm}:{ss}
         </span>
       </div>

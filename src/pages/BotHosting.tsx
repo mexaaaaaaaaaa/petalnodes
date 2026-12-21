@@ -44,7 +44,7 @@ export default function BotHosting() {
         </div>
       </header>
 
-      {/* Owner confirmation banner + Miami Infrastructure */}
+      {/* Coming-soon banner + Miami Infrastructure */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-14">
         <RoughBox
           seed={901}
@@ -55,7 +55,7 @@ export default function BotHosting() {
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="space-y-1.5">
               <h2 className="font-display-tight text-xl text-ink">
-                Proposed Botanical Lineup — Pending Owner Approval
+                Botanical lineup — coming soon
               </h2>
               <p className="text-sm text-ink-soft leading-relaxed">
                 {botHosting.draftNotice}
@@ -64,7 +64,7 @@ export default function BotHosting() {
                 {botHosting.proposedNamingNote}
               </p>
             </div>
-            <Stamp text="DRAFT / TODO" rotation={-4} size="md" className="shrink-0 bg-paper" />
+            <Stamp text="COMING SOON" rotation={-4} size="md" className="shrink-0 bg-paper" />
           </div>
         </RoughBox>
 
@@ -94,19 +94,19 @@ export default function BotHosting() {
         </RoughBox>
       </div>
 
-      {/* 5 Proposed Botanical Plans */}
+      {/* 5 Botanical Plans */}
       <section aria-labelledby="bot-plans-heading" className="mb-16">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
             <h2 id="bot-plans-heading" className="font-display-tight text-3xl md:text-4xl text-ink">
-              Proposed Bot Hosting Tiers (Pollen → Blossom)
+              Bot Hosting tiers (Pollen → Blossom)
             </h2>
             <p className="mt-2 text-sm text-ink-soft">
               Guaranteed container RAM paired with shared fair-use vCPU limits on NVMe storage.
             </p>
           </div>
           <span className="font-handwriting text-sm text-blossom-600">
-            {botHosting.supportedRuntimesTodo}
+            Discord · Telegram · Node.js · Python
           </span>
         </div>
 
@@ -144,11 +144,9 @@ export default function BotHosting() {
                       {tier.ram}
                     </p>
                   </div>
-                  <Stamp
-                    text={tier.recommended ? "PROPOSED PICK" : "DRAFT"}
-                    rotation={5}
-                    size="sm"
-                  />
+                  {tier.recommended ? (
+                    <Stamp text="OUR PICK" rotation={5} size="sm" />
+                  ) : null}
                 </div>
 
                 <p className="mt-2.5 text-sm text-ink-soft leading-relaxed min-h-[2.6rem]">
@@ -176,17 +174,18 @@ export default function BotHosting() {
                       <span className="font-pixel text-2xl text-ink tabular-nums">
                         {tier.priceMonthly}
                       </span>
-                      <span className="text-xs text-ink-soft">/mo (proposed)</span>
+                      <span className="text-xs text-ink-soft">/mo</span>
                     </div>
                   </div>
                   <StickerButton
-                    disabled
+                    href={links.discord}
+                    external
                     variant="outline"
                     size="md"
                     className="w-full"
-                    aria-label={`${tier.proposedName} awaiting owner launch approval`}
+                    aria-label={`${tier.shortName} coming soon — ask on Discord`}
                   >
-                    Draft — Awaiting Approval
+                    Coming soon — ask on Discord
                   </StickerButton>
                 </div>
               </RoughBox>
@@ -198,7 +197,7 @@ export default function BotHosting() {
       {/* Comparison Table */}
       <section aria-labelledby="bot-compare-heading" className="mb-16">
         <h2 id="bot-compare-heading" className="font-display-tight text-3xl text-ink mb-6">
-          Bot Hosting Tier Progression (Draft)
+          Bot Hosting tier progression
         </h2>
         <RoughBox
           seed={935}
@@ -242,8 +241,8 @@ export default function BotHosting() {
                   {botHosting.plans.map((p) => <td key={p.id} className="px-4 py-3.5 text-ink-soft">{p.useCase}</td>)}
                 </tr>
                 <tr>
-                  <th scope="row" className="sticky left-0 z-10 bg-paper px-4 py-3.5 font-bold text-ink border-r-2 border-blossom-200">Proposed Price</th>
-                  {botHosting.plans.map((p) => <td key={p.id} className="px-4 py-3.5 font-pixel text-ink">{p.priceMonthly}/mo (Draft)</td>)}
+                  <th scope="row" className="sticky left-0 z-10 bg-paper px-4 py-3.5 font-bold text-ink border-r-2 border-blossom-200">Price</th>
+                  {botHosting.plans.map((p) => <td key={p.id} className="px-4 py-3.5 font-pixel text-ink">{p.priceMonthly}/mo</td>)}
                 </tr>
               </tbody>
             </table>
@@ -251,10 +250,10 @@ export default function BotHosting() {
         </RoughBox>
       </section>
 
-      {/* Confirmed Platform Capabilities vs Proposed Launch Capabilities */}
+      {/* Platform capabilities vs planned launch features */}
       <section aria-labelledby="bot-capabilities-heading" className="mb-16">
         <h2 id="bot-capabilities-heading" className="font-display-tight text-3xl text-ink mb-6">
-          Confirmed Infrastructure vs. Proposed Bot Features
+          Platform capabilities & launch features
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
           <RoughBox
@@ -267,10 +266,10 @@ export default function BotHosting() {
               <div className="flex items-center gap-2">
                 <Shield className="h-5 w-5 text-moss shrink-0" aria-hidden="true" />
                 <h3 className="font-display-tight text-xl text-ink">
-                  Verified Platform Capabilities
+                  Platform capabilities
                 </h3>
               </div>
-              <Stamp text="VERIFIED" rotation={3} size="sm" />
+              <Stamp text="INCLUDED" rotation={3} size="sm" />
             </div>
             <ul className="space-y-2 text-sm text-ink">
               {botHosting.capabilitiesConfirmed.map((item) => (
@@ -292,10 +291,10 @@ export default function BotHosting() {
               <div className="flex items-center gap-2">
                 <Clock className="h-5 w-5 text-blossom-600 shrink-0" aria-hidden="true" />
                 <h3 className="font-display-tight text-xl text-ink">
-                  Proposed Launch Features
+                  Planned launch features
                 </h3>
               </div>
-              <Stamp text="PROPOSED" rotation={-3} size="sm" />
+              <Stamp text="SOON" rotation={-3} size="sm" />
             </div>
             <ul className="space-y-2 text-sm text-ink-soft">
               {botHosting.capabilitiesProposed.map((item) => (

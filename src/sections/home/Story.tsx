@@ -74,10 +74,15 @@ function StoryInteractive() {
       }
     };
     update();
+    // Failsafe sync: if a programmatic jump (chapter dot) lands without a
+    // scroll event reaching us, progress still catches up within 300ms —
+    // the story can never sit blank on a stale progress value.
+    const syncId = window.setInterval(update, 300);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearInterval(syncId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -191,7 +196,7 @@ function StoryInteractive() {
               id={`chapter-${ch.id}`}
               aria-hidden={!isActive}
               className={cn(
-                "absolute inset-x-4 bottom-14 z-10 sm:inset-x-8 lg:inset-x-auto lg:bottom-auto lg:top-1/2 lg:w-[385px]",
+                "absolute inset-x-4 bottom-20 z-10 sm:inset-x-8 lg:inset-x-auto lg:bottom-auto lg:top-1/2 lg:w-[385px]",
                 side === "left" ? "lg:left-[6%] xl:left-[9%]" : "lg:right-[6%] xl:right-[9%]",
               )}
               style={{
@@ -232,7 +237,7 @@ function StoryInteractive() {
               className={cn(
                 "font-handwriting pointer-events-none absolute z-10 max-w-[200px] text-center text-[15px] font-bold leading-snug text-ink/85 lg:max-w-[240px] lg:text-xl",
                 ch.id === "seed"
-                  ? "left-[calc(50%-100px)] top-[43%] lg:top-[21%]"
+                  ? "left-[calc(50%-100px)] top-[9.5%] lg:top-[21%]"
                   : "left-[calc(50%-100px)] top-[8.5%] lg:top-[21%]",
                 side === "right" ? "lg:left-auto lg:right-[16%]" : "lg:left-[16%]",
               )}
@@ -260,7 +265,7 @@ function StoryInteractive() {
         })}
 
         {/* ---- Progress dashes + counter ---- */}
-        <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
+        <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
           {chapters.map((ch, i) => (
             <button
               key={ch.id}
@@ -294,10 +299,10 @@ function StoryInteractive() {
               return (
                 <div
                   key={i}
-                  className="noren-panel relative flex-1"
+                  className="noren-panel relative min-w-0 flex-1"
                   style={{ backgroundColor: "#d81e5b", transform: `translateY(${(1 - t) * -102}%)` }}
                 >
-                  <span className="absolute left-1/2 top-[38%] grid h-16 w-16 -translate-x-1/2 place-items-center rounded-full border-2 border-[#fbf3e4]/90 text-3xl text-[#fbf3e4]">
+                  <span className="absolute left-1/2 top-[38%] grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full border-2 border-[#fbf3e4]/90 text-xl text-[#fbf3e4] sm:h-16 sm:w-16 sm:text-3xl">
                     ✿
                   </span>
                 </div>

@@ -196,7 +196,7 @@ export function buildIsland(options: BuildIslandOptions = {}): BuiltIsland {
 
   for (const c of rootCandidates) {
     const t = Math.min(0.96, c.dist / Math.max(1, maxRootDist));
-    const appearAt = 0.1 + t * 0.165; // strictly inside [0.10, 0.28)
+    const appearAt = 0.1 + t * 0.085; // assembled by mid-Roots (0.185), inside [0.10, 0.28)
 
     // Determine stone vs deep_stone vs glow_ore
     let isOre = false;

@@ -40,7 +40,7 @@ export function HostingCategories() {
             {cat.isDraft && (
               <div className="absolute -top-3.5 right-3 z-30">
                 <Stamp
-                  text="DRAFT"
+                  text="COMING SOON"
                   rotation={6}
                   size="sm"
                   className="bg-paper shadow-[2px_2px_0_var(--color-ink)]"

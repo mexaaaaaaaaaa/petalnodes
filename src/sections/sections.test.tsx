@@ -194,27 +194,27 @@ describe("Plans, Rewards, Trust, FAQ, Static story, 404, Nav & Footer", () => {
     assert.ok(vpsHtml.includes("Minecraft vs. VPS vs. Bot Hosting"));
 
     const botHtml = wrap(<BotHosting />);
-    assert.ok(botHtml.includes("Pollen (Draft)"));
-    assert.ok(botHtml.includes("Dewdrop (Draft)"));
-    assert.ok(botHtml.includes("Nectar (Draft)"));
-    assert.ok(botHtml.includes("Petal (Draft)"));
-    assert.ok(botHtml.includes("Blossom (Draft)"));
+    assert.ok(botHtml.includes("Pollen"));
+    assert.ok(botHtml.includes("Dewdrop"));
+    assert.ok(botHtml.includes("Nectar"));
+    assert.ok(botHtml.includes("Petal"));
+    assert.ok(botHtml.includes("Blossom"));
     assert.ok(botHtml.includes("Miami, USA (VPS Infrastructure)"));
-    assert.ok(botHtml.includes("Draft — Awaiting Approval"));
-    assert.ok(botHtml.includes("TODO"));
+    assert.ok(botHtml.includes("Coming soon"));
+    assert.ok(!/draft|TODO|pending owner/i.test(botHtml));
 
     const locHtml = wrap(<Locations />);
     assert.ok(locHtml.includes("Singapore"));
     assert.ok(locHtml.includes("Miami"));
     assert.ok(locHtml.includes("India"));
-    assert.ok(locHtml.includes("Bot Hosting Infrastructure (Draft)"));
+    assert.ok(locHtml.includes("Bot Hosting Infrastructure (coming soon)"));
 
     const docsHtml = wrap(<Docs />);
     assert.ok(docsHtml.includes("12 topics"));
     assert.ok(docsHtml.includes("Getting Started"));
     assert.ok(docsHtml.includes("Java &amp; Bedrock"));
     assert.ok(docsHtml.includes("VPS Getting Started"));
-    assert.ok(docsHtml.includes("Bot Hosting Getting Started (Draft)"));
+    assert.ok(docsHtml.includes("Bot Hosting Getting Started"));
 
     const modHtml = wrap(<Modpacks />);
     assert.ok(modHtml.includes("Paper"));

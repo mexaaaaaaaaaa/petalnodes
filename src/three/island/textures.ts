@@ -822,7 +822,7 @@ function attachStoryShader(
 
       float sc = reveal <= 0.0 ? 0.0 : bounce;
       transformed *= sc;
-      transformed.y += (1.0 - reveal) * 1.5;
+      transformed.y += (1.0 - reveal) * 0.9;
 
       ${
         options.sway

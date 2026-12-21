@@ -195,18 +195,18 @@ export const hostingCategories: HostingCategorySummary[] = [
   {
     id: "bots",
     title: "Bot Hosting",
-    badge: "Draft Proposal · Miami",
-    priceLead: "Proposed from ₹39/mo",
+    badge: "Coming soon · Miami",
+    priceLead: "From ₹39/mo",
     locations: "Miami, USA VPS Infrastructure",
     summary:
-      "Always-on Discord, Telegram, Node.js, and Python bot containers proposed on Miami VPS infrastructure.",
+      "Always-on Discord, Telegram, Node.js, and Python bot containers on Miami VPS infrastructure — launching soon.",
     highlights: [
-      "Pollen (512MB) to Blossom (6GB) drafts",
+      "Pollen (512MB) to Blossom (6GB) tiers",
       "Guaranteed RAM + fair-use shared CPU",
-      "Pending owner pricing & runtime approval",
+      "Coming soon — ask us on Discord",
     ],
     to: "/bots",
-    ctaLabel: "View Bot Hosting drafts →",
+    ctaLabel: "See Bot Hosting →",
     isDraft: true,
   },
 ];
@@ -219,13 +219,13 @@ export const serviceComparison = {
       feature: "Best suited for",
       minecraft: "Java & Bedrock survival worlds, plugins & Fabric mods",
       vps: "Full-root Linux apps, game proxies, Docker stacks & custom services",
-      bots: "Always-on Discord, Telegram, Node.js & Python bots (Draft)",
+      bots: "Always-on Discord, Telegram, Node.js & Python bots (coming soon)",
     },
     {
       feature: "Control & access",
       minecraft: "Game Panel (panel.petalnodes.cloud)",
       vps: "Full Root SSH · KVM Virtualization · Linux OS",
-      bots: "Game Panel container workflow (Draft)",
+      bots: "Game Panel container workflow",
     },
     {
       feature: "Resource model",
@@ -243,7 +243,7 @@ export const serviceComparison = {
       feature: "Monthly INR pricing",
       minecraft: "₹59 – ₹449 / mo (Confirmed)",
       vps: "₹300 – ₹1,600 / mo (Confirmed)",
-      bots: "₹39 – ₹279 / mo (Proposed Draft)",
+      bots: "₹39 – ₹279 / mo (coming soon)",
     },
   ],
 };
@@ -522,17 +522,17 @@ export const boostRewards = {
 };
 
 export const botHosting = {
-  eyebrow: "bot hosting · miami infrastructure · draft proposal",
+  eyebrow: "bot hosting · miami infrastructure · coming soon",
   heading: "Keep your community bots blooming.",
   highlightWord: "blooming",
-  sub: "Botanical-themed container hosting proposed on Miami, USA VPS infrastructure for always-on Discord, Telegram, Node.js, and Python bots.",
+  sub: "Botanical-themed container hosting on Miami, USA VPS infrastructure for always-on Discord, Telegram, Node.js, and Python bots — from ₹39/mo, launching soon.",
   infrastructureLocation: "Miami, USA (VPS Infrastructure)",
   infrastructureNote:
     "Bot Hosting will run strictly on Petalnodes Miami, USA VPS infrastructure (never described as Singapore or India infrastructure). Backed by NVMe storage and DDoS protection.",
   miamiLatencyTodo:
     "TODO: verify ~2ms Miami latency measurement source (local datacenter vs end-user route) before publishing numeric latency claims",
   draftNotice:
-    "DRAFT FOR OWNER APPROVAL — Proposed botanical tiers, INR monthly pricing (₹39–₹279), fair-use CPU limits, and runtime presets are awaiting final owner confirmation. Checkout buttons remain disabled until official Paymenter links are added.",
+    "Coming soon — checkout isn't open yet. Plans start from ₹39/mo (Pollen) up to ₹279/mo (Blossom). Launch ki khabar aur early access ke liye Discord par poochho — we'll set you up as soon as doors open.",
   draftApprovalTodo:
     "TODO: owner approval required for proposed Bot Hosting pricing (₹39–₹279) and Miami container resource limits",
   proposedNamingNote:
@@ -594,17 +594,17 @@ export const botHosting = {
     {
       question: "Are Bot Hosting CPU allocations unlimited?",
       answer:
-        "No. Every proposed tier pairs guaranteed RAM (512MB to 6GB) with shared fair-use vCPU percentages (50% to 250%) so noisy neighbors cannot stall your bot.",
+        "No. Every tier pairs guaranteed RAM (512MB to 6GB) with shared fair-use vCPU percentages (50% to 250%) so noisy neighbors cannot stall your bot.",
     },
     {
-      question: "Are the Bot Hosting plans and INR prices final?",
+      question: "When can I order Bot Hosting?",
       answer:
-        "No — Pollen through Blossom are currently Draft Proposals awaiting final owner confirmation of pricing, runtime presets, and Paymenter checkout links.",
+        "Bot Hosting is coming soon — checkout isn't open yet. Plans start from ₹39/mo; ask us on Discord for launch updates and early access, or grab a Root KVM VPS (₹300/mo) if you need a bot online today.",
     },
     {
       question: "Should I pick Bot Hosting or a KVM VPS?",
       answer:
-        "Choose Bot Hosting for simple panel-managed Node.js or Python bots once launched. Choose Root KVM VPS (₹300/mo) right now if you need full Linux root access, Docker, or custom databases.",
+        "Choose Bot Hosting for simple panel-managed Node.js or Python bots once it launches. Choose Root KVM VPS (₹300/mo) right now if you need full Linux root access, Docker, or custom databases.",
     },
   ],
   features: [
@@ -618,13 +618,13 @@ export const botHosting = {
     },
     {
       title: "Clear Upgrade Path to KVM",
-      detail: "Scale smoothly from Pollen (₹39 draft) up to Blossom (₹279 draft), or switch to full-root Root VPS (₹300/mo).",
+      detail: "Scale smoothly from Pollen (₹39/mo) up to Blossom (₹279/mo), or switch to full-root Root VPS (₹300/mo).",
     },
   ],
   plans: [
     {
       id: "pollen",
-      proposedName: "Pollen (Draft)",
+      proposedName: "Pollen",
       shortName: "Pollen",
       ram: "512 MB Guaranteed",
       cpu: "50% Shared vCPU (Fair-Use)",
@@ -636,7 +636,7 @@ export const botHosting = {
     },
     {
       id: "dewdrop",
-      proposedName: "Dewdrop (Draft)",
+      proposedName: "Dewdrop",
       shortName: "Dewdrop",
       ram: "1 GB Guaranteed",
       cpu: "100% Shared vCPU (Fair-Use)",
@@ -648,7 +648,7 @@ export const botHosting = {
     },
     {
       id: "nectar",
-      proposedName: "Nectar (Draft)",
+      proposedName: "Nectar",
       shortName: "Nectar",
       ram: "2 GB Guaranteed",
       cpu: "150% Shared vCPU (Fair-Use)",
@@ -661,7 +661,7 @@ export const botHosting = {
     },
     {
       id: "petal",
-      proposedName: "Petal (Draft)",
+      proposedName: "Petal",
       shortName: "Petal",
       ram: "4 GB Guaranteed",
       cpu: "200% Shared vCPU (Fair-Use)",
@@ -673,7 +673,7 @@ export const botHosting = {
     },
     {
       id: "blossom",
-      proposedName: "Blossom (Draft)",
+      proposedName: "Blossom",
       shortName: "Blossom",
       ram: "6 GB Guaranteed",
       cpu: "250% Shared vCPU (Fair-Use)",
@@ -810,10 +810,10 @@ export const plansSection = {
 export const trust = {
   heading: "Built on confirmed hardware.",
   items: [
-    { id: "cpu", label: "Processors", value: "AMD Ryzen & Xeon Gold", icon: "clock" as const },
-    { id: "locations", label: "Locations", value: "Singapore · Miami · India", icon: "globe" as const },
-    { id: "protection", label: "Security", value: "DDoS & Cloudflare", icon: "coin" as const },
-    { id: "backups", label: "Storage & Backups", value: "NVMe · Daily Backups", icon: "shield" as const },
+    { id: "cpu", label: "Processors", value: "AMD Ryzen & Xeon Gold", icon: "cpu" as const },
+    { id: "locations", label: "Locations", value: "Singapore · Miami · India", icon: "pin" as const },
+    { id: "protection", label: "Security", value: "DDoS & Cloudflare", icon: "shield" as const },
+    { id: "backups", label: "Storage & Backups", value: "NVMe · Daily Backups", icon: "database" as const },
   ],
   reviews: [] as ReviewItem[],
   reviewsTodoNotice: "TODO: add real reviews (no invented ones)",
@@ -831,7 +831,7 @@ export const faq: {
       id: 1,
       question: "What is Petalnodes?",
       answer:
-        "Petalnodes provides Cherry Blossom Minecraft hosting, KVM Linux VPS servers, Discord rewards, and draft Miami-based Bot Hosting with real Discord support.",
+        "Petalnodes provides Cherry Blossom Minecraft hosting, KVM Linux VPS servers, Discord rewards, and Miami-based Bot Hosting (coming soon) with real Discord support.",
     },
     {
       id: 2,
@@ -867,7 +867,7 @@ export const faq: {
       id: 7,
       question: "Where are your servers?",
       answer:
-        "Minecraft and VPS nodes operate in Singapore (SG), Miami (USA), and India (IN), while proposed Bot Hosting containers are planned exclusively on Miami, USA VPS infrastructure.",
+        "Minecraft and VPS nodes operate in Singapore (SG), Miami (USA), and India (IN), while Bot Hosting containers (coming soon) are planned exclusively on Miami, USA VPS infrastructure.",
     },
     {
       id: 8,
@@ -885,7 +885,7 @@ export const faq: {
       id: 10,
       question: "Can I host Discord bots with Petalnodes?",
       answer:
-        "Yes — dedicated KVM Linux VPS tiers (Root 4GB ₹300/mo and up) are available right now for Docker, Node.js, or Python bots, and dedicated Miami Bot Hosting draft tiers (Pollen through Blossom) are awaiting owner launch approval.",
+        "Yes — dedicated KVM Linux VPS tiers (Root 4GB ₹300/mo and up) are available right now for Docker, Node.js, or Python bots, and dedicated Miami Bot Hosting tiers (Pollen through Blossom, from ₹39/mo) are coming soon — ask us on Discord for early access.",
     },
   ],
 };

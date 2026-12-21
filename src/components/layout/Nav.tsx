@@ -58,7 +58,15 @@ export function Nav() {
         "fixed inset-x-0 top-0 z-40",
       )}
     >
-      <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
+      {/* Cream fade behind the pill so page content (e.g. the curved
+          marquee) never shows above/beside the sticky header */}
+      {scrolled && !inStory ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[84px] bg-gradient-to-b from-[#fbf3e4] via-[#fbf3e4]/95 to-transparent"
+        />
+      ) : null}
+      <div className="relative mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
         <div
           className={cn(
             "flex items-center justify-between gap-4 rounded-full px-4 py-2.5 transition-all duration-500",

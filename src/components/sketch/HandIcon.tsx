@@ -17,6 +17,8 @@ export const HAND_ICON_NAMES = [
   "lantern",
   "check",
   "star",
+  "pin",
+  "database",
 ] as const;
 
 export type HandIconName = (typeof HAND_ICON_NAMES)[number];
@@ -162,6 +164,24 @@ function renderIcon(name: HandIconName) {
           <path d="M11 4.5h6M14 4.5V7" />
           <rect x="8.5" y="7" width="11" height="14" rx="2" fill="#FFC75A" />
           <path d="M8.5 12h11M8.5 16.5h11M11 23.5h6" />
+        </>
+      );
+    case "pin":
+      return (
+        <>
+          <path
+            d="M14 24.5C14 24.5 6 17.8 6 11.5a8 8 0 0 1 16 0c0 6.3-8 13-8 13z"
+            fill="#FFC9D6"
+          />
+          <circle cx="14" cy="11.5" r="3.2" fill="#FFF1F4" />
+        </>
+      );
+    case "database":
+      return (
+        <>
+          <ellipse cx="14" cy="6.5" rx="8" ry="3" fill="#CFE6FF" />
+          <path d="M6 6.5v15c0 1.7 3.6 3 8 3s8-1.3 8-3v-15" fill="#EAF3FF" />
+          <path d="M6 14c0 1.7 3.6 3 8 3s8-1.3 8-3" />
         </>
       );
     case "check":

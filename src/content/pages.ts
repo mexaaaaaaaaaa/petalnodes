@@ -20,7 +20,7 @@ export const locationsPage = {
   infraNote:
     "Our network uses AMD Ryzen and Intel Xeon Gold processors with DDR5 memory, NVMe storage, Cloudflare protection, and DDoS protection. Specific CPU models and node hardware vary by location and availability.",
   botLocationNote:
-    "Bot Hosting containers run exclusively on our Miami, USA VPS infrastructure (never described as Singapore or India hosted). Verified latency measurements require owner confirmation before numeric ping targets are published.",
+    "Bot Hosting containers will run exclusively on our Miami, USA VPS infrastructure — coming soon, ask us on Discord for early access.",
   infraBadges: [
     "AMD Ryzen Processors",
     "Intel Xeon Gold Processors",
@@ -36,15 +36,15 @@ export const locationsPage = {
       city: "Miami",
       country: "United States",
       regionLabel: "North America East",
-      pinX: 146,
-      pinY: 132,
+      pinX: 150,
+      pinY: 98,
       services: [
         "Minecraft Hosting",
         "KVM VPS Infrastructure",
-        "Bot Hosting Infrastructure (Draft)",
+        "Bot Hosting Infrastructure (coming soon)",
       ],
       summary:
-        "Serves players across North, Central, and South America — and hosts our proposed Miami-based Bot Hosting containers.",
+        "Serves players across North, Central, and South America — and will host our Miami-based Bot Hosting containers (coming soon).",
       botInfraNote:
         "Dedicated region for Bot Hosting infrastructure; no unverified global ping guarantees are published.",
     },
@@ -54,8 +54,8 @@ export const locationsPage = {
       city: "India",
       country: "India",
       regionLabel: "South Asia",
-      pinX: 356,
-      pinY: 140,
+      pinX: 387,
+      pinY: 108,
       services: ["Minecraft Hosting", "KVM VPS Infrastructure"],
       summary:
         "Available for Indian and neighboring South Asian Minecraft and KVM VPS communities.",
@@ -66,8 +66,8 @@ export const locationsPage = {
       city: "Singapore",
       country: "Singapore",
       regionLabel: "Southeast Asia",
-      pinX: 396,
-      pinY: 170,
+      pinX: 426,
+      pinY: 147,
       services: ["Minecraft Hosting", "KVM VPS Infrastructure"],
       summary:
         "Available for players across Southeast Asia and nearby Asia-Pacific regions.",
@@ -302,19 +302,19 @@ export const docsPage = {
     },
     {
       id: "bot-hosting-getting-started",
-      title: "Bot Hosting Getting Started (Draft)",
+      title: "Bot Hosting Getting Started",
       description: "Pre-launch panel workflow for Miami Bot Hosting containers.",
       articles: [
         {
           id: "bot-hosting-workflow",
           title: "Expected panel workflow for Miami Bot Hosting",
-          summary: "Draft guide covering verified panel controls while runtime & launch confirmations are pending.",
+          summary: "Panel workflow for Miami Bot Hosting containers — launching soon.",
           steps: [
             "Bot Hosting containers will run on Petalnodes Miami, USA VPS infrastructure and connect to panel.petalnodes.cloud.",
             "Upload bot source files via File Management, set tokens and secrets inside environment/startup settings rather than hardcoding them, and control start/restart from the Console.",
             "If you need custom system packages or guaranteed multi-service Docker stacks right now, deploy a Root or Branch KVM Linux VPS instead.",
           ],
-          note: "TODO: confirm exact supported runtimes (Node.js / Python / Java) and Bot Hosting launch instructions before finalizing this guide.",
+          note: "Bot Hosting is coming soon — ask us on Discord for launch updates and early access.",
         },
       ],
     },

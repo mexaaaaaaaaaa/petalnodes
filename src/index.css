@@ -640,7 +640,7 @@ html, body {
 .hand-oval path{fill:none;stroke:#ff8fab;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:oval-draw 1.1s var(--ease-out-expo) .55s forwards}
 @keyframes oval-draw{to{stroke-dashoffset:0}}
 /* curved marquee divider */
-.curve-marquee{overflow:hidden;background:#fbf3e4;padding:10px 0 2px}
+.curve-marquee{position:relative;z-index:0;isolation:isolate;overflow:hidden;background:#fbf3e4;padding:10px 0 2px}
 .curve-marquee text{font-family:var(--font-display,inherit);font-weight:800;letter-spacing:.22em;text-transform:uppercase;fill:#251a30}
 .curve-marquee .petal-sep{fill:#d81e5b}
 /* Slow glint on OUR PICK scroll. Deliberately a background layer on the

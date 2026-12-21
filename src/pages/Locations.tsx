@@ -54,20 +54,25 @@ export default function Locations() {
                 <line x1="405" y1="20" x2="405" y2="240" />
               </g>
 
-              {/* Sketch continent silhouettes */}
+              {/* Continent silhouettes (simplified, true relative positions:
+                  Miami on North America's east coast, India, Singapore) */}
               <g fill="#F1E7D6" stroke="#2B2230" strokeWidth="2" strokeLinejoin="round">
-                {/* Americas */}
-                <path d="M52 54 C85 38 148 44 176 74 C180 96 164 114 156 132 C164 146 196 156 192 192 C180 222 152 240 138 228 C132 204 134 176 122 146 C94 134 62 104 52 54 Z" />
-                {/* Europe / Africa / Eurasia */}
-                <path d="M226 54 C264 36 364 38 438 66 C458 84 446 122 414 148 C394 168 386 184 368 176 C352 162 344 144 326 142 C308 158 312 198 292 216 C272 208 262 170 258 146 C238 134 220 96 226 54 Z" />
-                {/* Maritime SE Asia / Oceania */}
-                <path d="M396 174 C412 166 432 172 440 184 C424 190 404 186 396 174 Z" />
-                <path d="M412 196 C444 188 476 202 472 224 C452 234 416 224 412 196 Z" />
+                {/* North America */}
+                <path d="M18 18 L52 10 L78 10 L98 14 L120 12 L135 12 L142 18 L147 26 L153 34 L168 46 L180 56 L171 62 L165 66 L159 70 L158 76 L152 84 L148 88 L150 96 L150 100 L147 94 L142 90 L135 92 L129 92 L124 98 L124 106 L129 112 L134 112 L140 108 L138 118 L144 126 L152 132 L146 132 L138 124 L132 120 L124 118 L117 114 L112 108 L105 102 L99 92 L94 84 L88 80 L84 66 L84 54 L74 40 L52 30 L33 34 L22 30 Z" />
+                {/* South America */}
+                <path d="M152 132 L159 128 L171 130 L184 138 L195 150 L204 156 L218 166 L214 176 L212 186 L210 194 L201 202 L192 214 L183 220 L176 228 L172 234 L170 244 L168 254 L166 260 L164 258 L162 244 L160 230 L162 214 L165 198 L165 188 L159 180 L154 172 L150 160 L150 150 L154 142 Z" />
+                {/* Africa */}
+                <path d="M244 120 L246 108 L249 96 L256 88 L267 80 L274 76 L285 76 L288 82 L300 86 L309 86 L316 88 L321 94 L324 104 L327 110 L332 118 L334 126 L342 128 L346 126 L345 118 L342 138 L336 152 L330 164 L328 178 L326 188 L322 198 L318 206 L312 216 L306 218 L298 220 L296 212 L292 202 L290 188 L288 178 L290 166 L284 152 L284 142 L276 138 L266 140 L258 140 L250 134 Z" />
+                {/* Europe + Asia */}
+                <path d="M256 76 L256 64 L264 62 L268 58 L262 54 L268 50 L273 48 L279 44 L282 40 L282 36 L288 40 L297 38 L298 30 L306 30 L306 18 L314 10 L327 14 L352 14 L378 8 L402 2 L428 6 L453 6 L480 6 L506 10 L525 16 L537 20 L528 28 L512 36 L504 48 L484 50 L482 62 L478 74 L465 84 L456 88 L452 96 L441 106 L434 114 L434 126 L426 134 L420 138 L417 130 L412 118 L408 108 L404 106 L398 112 L392 120 L387 134 L382 126 L378 110 L372 104 L363 100 L356 98 L348 100 L345 92 L342 90 L346 100 L354 102 L358 106 L354 116 L344 122 L336 126 L333 120 L328 108 L324 94 L321 88 L324 78 L315 78 L310 76 L304 78 L300 70 L292 70 L288 62 L282 62 L276 64 L272 70 L267 76 Z" />
+                {/* SE Asia islands + Australia */}
+                <path d="M414 146 L428 152 L442 158 L436 164 L420 158 L412 152 Z" />
+                <path d="M440 194 L441 208 L444 218 L450 218 L459 214 L466 214 L472 220 L477 222 L482 226 L488 226 L494 224 L498 216 L500 204 L498 194 L494 190 L489 188 L484 176 L483 172 L482 182 L478 184 L474 180 L472 174 L468 172 L462 176 L456 180 L450 186 L444 190 Z" />
               </g>
 
               {/* Soft dashed links */}
               <path
-                d="M146 132 Q250 86 356 140 Q378 154 396 170"
+                d="M150 98 Q268 52 387 108 Q410 128 426 147"
                 fill="none"
                 stroke="#E2557B"
                 strokeWidth="2"
@@ -98,17 +103,17 @@ export default function Locations() {
                     <g
                       transform={
                         loc.id === "in"
-                          ? "translate(-106, -32)"
+                          ? "translate(-118, -34)"
                           : loc.id === "sg"
-                            ? "translate(10, -8)"
-                            : "translate(10, -14)"
+                            ? "translate(-52, 16)"
+                            : "translate(12, -14)"
                       }
                     >
                       <rect
                         x="0"
                         y="0"
-                        width={loc.city.length * 8 + 42}
-                        height="24"
+                        width={loc.city.length * 9.5 + 52}
+                        height="28"
                         rx="3"
                         fill="#FBF6EE"
                         stroke="#2B2230"
@@ -116,9 +121,9 @@ export default function Locations() {
                       />
                       <text
                         x="8"
-                        y="16"
+                        y="19"
                         fill="#2B2230"
-                        fontSize="12"
+                        fontSize="14"
                         fontWeight="800"
                         fontFamily="Shantell Sans, sans-serif"
                       >

@@ -41,9 +41,9 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
       "Cherry Blossom KVM Linux VPS hosting from 4GB Root (₹300/mo) to 16GB Evergrove (₹1,600/mo) with full root access, NVMe, and daily backups across Singapore, Miami, and India.",
   },
   "/bots": {
-    title: "Bot Hosting (Miami Draft) — Pollen to Blossom | Petalnodes",
+    title: "Bot Hosting — Pollen to Blossom, Miami | Petalnodes",
     description:
-      "Proposed botanical Discord, Telegram, Node.js, and Python bot hosting tiers on Miami, USA VPS infrastructure with NVMe storage and Game Panel management.",
+      "Botanical Discord, Telegram, Node.js, and Python bot hosting tiers from ₹39/mo on Miami, USA VPS infrastructure — coming soon, ask us on Discord.",
   },
   "/locations": {
     title: "Server Locations — Singapore, Miami & India | Petalnodes",
@@ -53,7 +53,7 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
   "/docs": {
     title: "Documentation & Knowledge Base | Petalnodes",
     description:
-      "Step-by-step Petalnodes guides for Minecraft server setup, Paper/Purpur/Fabric, Java & Bedrock, KVM VPS SSH access, Bot Hosting drafts, backups, and billing.",
+      "Step-by-step Petalnodes guides for Minecraft server setup, Paper/Purpur/Fabric, Java & Bedrock, KVM VPS SSH access, Bot Hosting, backups, and billing.",
   },
   "/modpacks": {
     title: "Modpacks & Server Software — Paper, Purpur & Fabric | Petalnodes",

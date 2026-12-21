@@ -48,7 +48,7 @@ export function HostingComparison({
                   KVM VPS Hosting
                 </th>
                 <th scope="col" className="px-4 py-4 font-display-tight text-lg text-blossom-600">
-                  Bot Hosting (Draft)
+                  Bot Hosting (coming soon)
                 </th>
               </tr>
             </thead>

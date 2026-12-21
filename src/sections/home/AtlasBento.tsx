@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  */
 
 function useCountUp(target: number, active: boolean, duration = 1200) {
-  const [value, setValue] = React.useState(0);
+  const [value, setValue] = React.useState(target);
   React.useEffect(() => {
     if (!active) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
@@ -20,10 +20,11 @@ function useCountUp(target: number, active: boolean, duration = 1200) {
       return;
     }
     let raf = 0;
+    const from = Math.round(target * 0.35);
     const start = performance.now();
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      setValue(Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3))));
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
