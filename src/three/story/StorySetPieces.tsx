@@ -128,6 +128,7 @@ export function ShieldDomeAndAttacks({
 }) {
   const domeRef = React.useRef<THREE.Mesh | null>(null);
   const rimRef = React.useRef<THREE.Mesh | null>(null);
+  const arcRefs = React.useRef<(THREE.Mesh | null)[]>([]);
   const attackMeshRef = React.useRef<THREE.InstancedMesh | null>(null);
   const sparkMeshRef = React.useRef<THREE.InstancedMesh | null>(null);
 
@@ -162,6 +163,30 @@ export function ShieldDomeAndAttacks({
     [attacks, domeRadius],
   );
 
+  // Explicit dome silhouette: meridian arch tubes. Fresnel alone left the
+  // crown invisible against cream (QA) — these deep-pink arcs trace the
+  // hemisphere profile. Camera azimuth in Shield is ~31deg, so arcs at
+  // 31/91/151deg keep one near profile through Roots->Shield->Build.
+  const arcGeometries = React.useMemo(() => {
+    const pts: THREE.Vector3[] = [];
+    const a0 = -0.32;
+    const a1 = Math.PI + 0.32;
+    for (let i = 0; i <= 48; i++) {
+      const a = a0 + ((a1 - a0) * i) / 48;
+      pts.push(
+        new THREE.Vector3(
+          Math.cos(a) * domeRadius,
+          0.5 + Math.sin(a) * domeRadius,
+          0,
+        ),
+      );
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    return [0.55, 0.55 + Math.PI / 3, 0.55 + (2 * Math.PI) / 3].map(
+      (rotY) => ({ rotY, geo: new THREE.TubeGeometry(curve, 96, 0.085, 8, false) }),
+    );
+  }, [domeRadius]);
+
   useFrame(({ clock }) => {
     const p = storyStore.progress;
     const shieldP = chapterProgress(p, "shield");
@@ -187,6 +212,15 @@ export function ShieldDomeAndAttacks({
       rimRef.current.visible = active;
       const rimMat = rimRef.current.material as THREE.MeshBasicMaterial;
       rimMat.opacity = 0.85 * reveal * fade;
+    }
+    for (const arc of arcRefs.current) {
+      if (!arc) continue;
+      arc.visible = active;
+      const mat = arc.material as THREE.MeshBasicMaterial;
+      mat.opacity = 0.95 * Math.min(1, reveal * 1.6) * fade;
+      // Arch draws itself endpoint -> crown -> endpoint as dome grows
+      const idx = arc.geometry.index;
+      if (idx) arc.geometry.setDrawRange(0, Math.floor(idx.count * reveal));
     }
 
     // Attack cubes fly in and bounce off the dome during Shield
@@ -340,13 +374,16 @@ export function ShieldDomeAndAttacks({
               vec3 seamPink = vec3(0.55, 0.07, 0.29);
               vec3 flashCol = vec3(1.35, 0.85, 0.55);
 
+              float topBand = smoothstep(0.72, 1.0, hNorm);
               vec3 col = mix(basePink, rimPink, clamp(rimBand * 0.9 + rimCore * 0.4, 0.0, 1.0));
               col = mix(col, seamPink, seam * 0.75);
+              col = mix(col, rimPink, topBand * 0.45);
               col += cellTint + pulse * 0.025;
               col = mix(col, flashCol, clamp(flash, 0.0, 1.0) * 0.85);
               col = mix(col, vec3(1.1, 0.55, 0.7), growEdge * 0.6);
 
-              float alpha = 0.30
+              float alpha = 0.34
+                + topBand * 0.30
                 + rimBand * 0.60
                 + rimCore * 0.22
                 + seam * 0.40
@@ -371,6 +408,21 @@ export function ShieldDomeAndAttacks({
         <meshBasicMaterial color="#D81E5B" transparent opacity={0} depthWrite={false} />
       </mesh>
 
+
+      {/* Dome silhouette arches (deep pink, survive sketch pass via depth) */}
+      {arcGeometries.map(({ rotY, geo }, i) => (
+        <mesh
+          key={i}
+          ref={(m) => {
+            arcRefs.current[i] = m;
+          }}
+          geometry={geo}
+          rotation={[0, rotY, 0]}
+          renderOrder={22}
+        >
+          <meshBasicMaterial color="#C2184F" transparent opacity={0} depthWrite />
+        </mesh>
+      ))}
 
       {/* Red attack particles */}
       <instancedMesh ref={attackMeshRef} args={[undefined, undefined, attacks.length]}>
