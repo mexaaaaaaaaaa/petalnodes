@@ -643,7 +643,20 @@ html, body {
 .curve-marquee{overflow:hidden;background:#fbf3e4;padding:10px 0 2px}
 .curve-marquee text{font-family:var(--font-display,inherit);font-weight:800;letter-spacing:.22em;text-transform:uppercase;fill:#251a30}
 .curve-marquee .petal-sep{fill:#d81e5b}
-/* slow border-beam glint on OUR PICK scroll */
-.scroll-paper--pick::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,143,171,.34) 50%,transparent 58%);background-size:260% 100%;animation:beam-glint 5.5s ease-in-out infinite}
-@keyframes beam-glint{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
-@media (prefers-reduced-motion:reduce){.hand-oval path{animation:none;stroke-dashoffset:0}.scroll-paper--pick::after{animation:none}}
+/* Slow glint on OUR PICK scroll. Deliberately a background layer on the
+   paper itself, NOT an animated ::after overlay: overlay + clip-path
+   unroll composited as a solid black card on mobile Chrome (QA fail).
+   Backgrounds always paint behind content. */
+.scroll-paper--pick{
+  background:
+    linear-gradient(115deg,transparent 42%,rgba(255,143,171,.34) 50%,transparent 58%),
+    linear-gradient(180deg,#fff1f4,#fde3ec 130px,#fffaf0 260px);
+  background-size:260% 100%,100% 100%;
+  animation:beam-glint 5.5s ease-in-out infinite;
+}
+@keyframes beam-glint{0%,55%{background-position:120% 0,0 0}85%,100%{background-position:-60% 0,0 0}}
+/* Content always above paper layers */
+.scroll-paper>*:not(.scroll-perf){position:relative;z-index:1}
+/* Mobile: no clip-path unroll (compositing risk, cards must never blank) */
+@media (max-width:767px){.scroll-paper{clip-path:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.hand-oval path{animation:none;stroke-dashoffset:0}.scroll-paper--pick{animation:none}}

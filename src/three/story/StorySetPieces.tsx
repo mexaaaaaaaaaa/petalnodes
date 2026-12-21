@@ -154,11 +154,12 @@ export function ShieldDomeAndAttacks({
       uFade: { value: 1 },
       uShimmer: { value: 0 },
       uTime: { value: 0 },
+      uRadius: { value: domeRadius },
       // Impact points/phases so the dome surface flashes where meteors bounce
       uAttackDirs: { value: attacks.map((a) => a.dir) },
       uAttackPhases: { value: attacks.map((a) => a.phaseOffset) },
     }),
-    [attacks],
+    [attacks, domeRadius],
   );
 
   useFrame(({ clock }) => {
@@ -167,8 +168,9 @@ export function ShieldDomeAndAttacks({
     const buildP = chapterProgress(p, "build");
     const t = clock.getElapsedTime();
 
-    // Dome grows bottom-up during Shield and fades with a shimmer in Build
-    const reveal = THREE.MathUtils.smoothstep(shieldP, 0.05, 0.65);
+    // Dome grows bottom-up early in Shield — fully formed by mid-chapter
+    // (chapter-dot jumps land at shieldP=0.5, dome must read complete there)
+    const reveal = THREE.MathUtils.smoothstep(shieldP, 0.02, 0.36);
     const fade = 1 - THREE.MathUtils.smoothstep(buildP, 0.02, 0.34);
     const shimmer = buildP > 0.1 && buildP < 0.85 ? buildP : 0;
 
@@ -265,6 +267,7 @@ export function ShieldDomeAndAttacks({
             uniform float uFade;
             uniform float uShimmer;
             uniform float uTime;
+            uniform float uRadius;
             uniform vec3 uAttackDirs[18];
             uniform float uAttackPhases[18];
             varying vec3 vNormalDir;
@@ -278,8 +281,11 @@ export function ShieldDomeAndAttacks({
             }
 
             void main() {
-              // Hemisphere from base (-3) to top (+domeRadius)
-              float hNorm = clamp((vLocalPos.y + 3.0) / 19.5, 0.0, 1.0);
+              // Hemisphere from base (-3) to top (+domeRadius); normalized by
+              // the actual radius so low-tier (13) tops reach hNorm=1 too —
+              // the old hardcoded 19.5 capped mobile at 0.82 and the grow
+              // mask ate the dome's crown.
+              float hNorm = clamp((vLocalPos.y + 3.0) / (uRadius + 3.0), 0.0, 1.0);
               if (vLocalPos.y < -3.0) discard;
               float growMask = 1.0 - smoothstep(uReveal - 0.14, uReveal + 0.02, hNorm);
               if (growMask <= 0.01) discard;
@@ -340,10 +346,10 @@ export function ShieldDomeAndAttacks({
               col = mix(col, flashCol, clamp(flash, 0.0, 1.0) * 0.85);
               col = mix(col, vec3(1.1, 0.55, 0.7), growEdge * 0.6);
 
-              float alpha = 0.24
-                + rimBand * 0.52
+              float alpha = 0.30
+                + rimBand * 0.60
                 + rimCore * 0.22
-                + seam * 0.34
+                + seam * 0.40
                 + flash * 0.45
                 + growEdge * 0.45
                 + shimmerBand * 0.35;

@@ -235,7 +235,7 @@ export function buildIsland(options: BuildIslandOptions = {}): BuiltIsland {
   const maxSurfDist = surfaceCandidates.length > 0 ? surfaceCandidates[surfaceCandidates.length - 1].dist : 1;
   for (const sc of surfaceCandidates) {
     const t = Math.min(0.95, sc.dist / Math.max(1, maxSurfDist));
-    const appearAt = 0.28 + t * 0.165; // strictly inside [0.28, 0.46)
+    const appearAt = 0.28 + t * 0.085; // grass fully spread by mid-Shield (0.37)
     setBlock({
       x: sc.x,
       y: sc.y,
