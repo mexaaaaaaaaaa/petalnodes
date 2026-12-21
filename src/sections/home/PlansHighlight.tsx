@@ -1,25 +1,17 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
-import { highlightPlanIds, plans, plansSection, story } from "@/content";
-import { IslandSketchSvg, PolaroidFrame } from "@/components/sketch";
+import { highlightPlanIds, plans, plansSection } from "@/content";
 import { PlanCard } from "@/sections/plans/PlanCard";
-import { storyStore } from "@/lib/storyStore";
+import { PetalMark } from "@/components/layout/PetalMark";
+
+const STATS = [
+  { value: "₹59/mo", label: "Minecraft plans from" },
+  { value: "3 regions", label: "Singapore · Miami · India" },
+  { value: "Daily", label: "Backups included" },
+  { value: "24GB", label: "Up to Sakura tier" },
+];
 
 export function PlansHighlight() {
-  const [snapshotUrl, setSnapshotUrl] = React.useState<string | null>(
-    storyStore.snapshotDataUrl,
-  );
-
-  React.useEffect(() => {
-    setSnapshotUrl(storyStore.snapshotDataUrl);
-    storyStore.onSnapshot = (url) => {
-      setSnapshotUrl(url);
-    };
-    return () => {
-      storyStore.onSnapshot = null;
-    };
-  }, []);
-
   const featuredPlans = React.useMemo(
     () =>
       highlightPlanIds
@@ -28,87 +20,77 @@ export function PlansHighlight() {
     [],
   );
 
-  const bloomCaption =
-    story.chapters.find((c) => c.id === "bloom")?.polaroidCaption ??
-    "your world, day 1 of forever";
-
   return (
     <section
       id="plans-highlight"
       aria-labelledby="plans-highlight-heading"
-      className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-16 md:py-24"
+      className="mx-auto max-w-6xl px-5 py-20 sm:px-8 md:py-28"
     >
-      {/* Desktop: heading + sub left, frozen Bloom polaroid right.
-          Mobile: heading, sub, polaroid (~70% width), then cards. */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 md:gap-12 mb-12">
+      <div className="mb-12 grid items-end gap-10 md:grid-cols-[1.2fr_0.8fr]">
         <div className="max-w-xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-blossom-600">
+            Minecraft hosting
+          </p>
           <h2
             id="plans-highlight-heading"
-            className="font-display-tight text-4xl md:text-5xl text-ink"
+            className="font-display-tight mt-4 text-4xl text-ink md:text-5xl"
           >
             {plansSection.homeHeading}
           </h2>
-          <p className="mt-4 text-lg text-ink-soft leading-relaxed">
+          <p className="mt-4 text-lg leading-relaxed text-ink-soft">
             {plansSection.homeSub}
           </p>
         </div>
 
-        <div className="w-[70%] sm:w-[56%] md:w-[300px] lg:w-[320px] mx-auto md:mx-0 shrink-0">
-          <PolaroidFrame caption={bloomCaption} rotation={-3}>
-            {snapshotUrl ? (
-              <img
-                src={snapshotUrl}
-                alt="Your Petalnode cherry-blossom island in full bloom"
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="h-full w-full flex items-center justify-center bg-paper p-2">
-                <IslandSketchSvg stage={5} />
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-[#241a2b] p-7 text-[#f7efe6]">
+          <PetalMark
+            size={120}
+            className="pointer-events-none absolute -right-6 -top-6 text-blossom-400/25"
+          />
+          <dl className="relative grid grid-cols-2 gap-x-6 gap-y-6">
+            {STATS.map((s) => (
+              <div key={s.label}>
+                <dd className="font-display text-2xl font-bold">{s.value}</dd>
+                <dt className="mt-1 text-[13px] text-[#f7efe6]/60">{s.label}</dt>
               </div>
-            )}
-          </PolaroidFrame>
+            ))}
+          </dl>
         </div>
       </div>
 
-      {/* Three taped index cards: Sprout, Sapling (middle, larger & straighter), Blossom */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 items-stretch">
+      <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
         {featuredPlans.map((plan) => (
           <PlanCard
             key={plan.id}
             plan={plan}
             variant="compact"
-            tiltDeg={plan.ourPick ? 0 : plan.id === "sprout" ? -1.4 : 1.4}
-            className={
-              plan.ourPick
-                ? "md:scale-[1.04] md:-translate-y-2 z-10"
-                : "md:translate-y-2"
-            }
+            className={plan.ourPick ? "md:-translate-y-2" : undefined}
           />
         ))}
       </div>
 
-      <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-center">
+      <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-center">
         <Link
           to="/plans"
-          className="inline-flex items-center gap-2 font-display text-lg font-bold text-ink hover:text-blossom-600 underline decoration-wavy decoration-blossom-400 underline-offset-4 transition-colors"
+          className="font-display text-lg font-bold text-ink underline decoration-blossom-400 underline-offset-4 transition-colors hover:text-blossom-600"
         >
           {plansSection.seeAllLabel}
         </Link>
         <Link
           to="/vps"
-          className="inline-flex items-center gap-2 font-display text-base font-bold text-ink-soft hover:text-blossom-600 underline decoration-dashed underline-offset-4 transition-colors"
+          className="font-display text-base font-bold text-ink-soft underline underline-offset-4 transition-colors hover:text-blossom-600"
         >
           Explore KVM VPS plans →
         </Link>
         <Link
           to="/bots"
-          className="inline-flex items-center gap-2 font-display text-base font-bold text-ink-soft hover:text-blossom-600 underline decoration-dashed underline-offset-4 transition-colors"
+          className="font-display text-base font-bold text-ink-soft underline underline-offset-4 transition-colors hover:text-blossom-600"
         >
           Preview Bot Hosting (Miami) →
         </Link>
         <Link
           to="/plans#free-rewards"
-          className="inline-flex items-center gap-2 font-display text-base font-bold text-ink-soft hover:text-blossom-600 underline decoration-dashed underline-offset-4 transition-colors"
+          className="font-display text-base font-bold text-ink-soft underline underline-offset-4 transition-colors hover:text-blossom-600"
         >
           Petal &amp; Bloom Discord rewards →
         </Link>

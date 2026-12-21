@@ -1,7 +1,4 @@
 import * as React from "react";
-import { generateRoughArrowPaths } from "@/lib/roughPaths";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { useReducedMotion } from "@/app/QualityProvider";
 import { cn } from "@/lib/utils";
 
 export interface InkArrowProps {
@@ -15,91 +12,49 @@ export interface InkArrowProps {
   className?: string;
 }
 
+/** Simple curved arrow (formerly a rough hand-drawn stroke). */
 export function InkArrow({
   from,
   to,
   curvature = 0.24,
-  seed = 31,
-  stroke = "#2B2230",
-  strokeWidth = 2.2,
-  drawIn = false,
+  stroke = "#e2557b",
+  strokeWidth = 2,
   className,
 }: InkArrowProps) {
-  const svgRef = React.useRef<SVGSVGElement | null>(null);
-  const reducedMotion = useReducedMotion();
-
-  const { shaft, head, viewBox } = React.useMemo(() => {
-    const pad = 16;
-    const minX = Math.min(from[0], to[0]) - pad;
-    const minY = Math.min(from[1], to[1]) - pad;
-    const maxX = Math.max(from[0], to[0]) + pad;
-    const maxY = Math.max(from[1], to[1]) + pad;
-    const paths = generateRoughArrowPaths({
-      x1: from[0],
-      y1: from[1],
-      x2: to[0],
-      y2: to[1],
-      curvature,
-      seed,
-      stroke,
-      strokeWidth,
-    });
-    return {
-      ...paths,
-      viewBox: `${minX} ${minY} ${Math.max(30, maxX - minX)} ${Math.max(30, maxY - minY)}`,
-    };
-  }, [from, to, curvature, seed, stroke, strokeWidth]);
-
-  useGSAP(
-    () => {
-      if (!drawIn || reducedMotion || !svgRef.current) return;
-      const paths = svgRef.current.querySelectorAll("path");
-      gsap.fromTo(
-        paths,
-        { drawSVG: "0%" },
-        {
-          drawSVG: "100%",
-          duration: 0.6,
-          stagger: 0.14,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: svgRef.current,
-            start: "top 92%",
-            once: true,
-          },
-        },
-      );
-    },
-    { scope: svgRef, dependencies: [drawIn, reducedMotion] },
-  );
-
+  const pad = 16;
+  const minX = Math.min(from[0], to[0]) - pad;
+  const minY = Math.min(from[1], to[1]) - pad;
+  const w = Math.max(30, Math.max(from[0], to[0]) + pad - minX);
+  const h = Math.max(30, Math.max(from[1], to[1]) + pad - minY);
+  const mx = (from[0] + to[0]) / 2;
+  const my = (from[1] + to[1]) / 2 - Math.abs(to[0] - from[0]) * curvature;
+  const angle = Math.atan2(to[1] - my, to[0] - mx);
+  const head = 9;
+  const hx1 = to[0] - head * Math.cos(angle - 0.45);
+  const hy1 = to[1] - head * Math.sin(angle - 0.45);
+  const hx2 = to[0] - head * Math.cos(angle + 0.45);
+  const hy2 = to[1] - head * Math.sin(angle + 0.45);
   return (
     <svg
-      ref={svgRef}
       aria-hidden="true"
-      viewBox={viewBox}
-      className={cn("overflow-visible pointer-events-none", className)}
+      viewBox={`${minX} ${minY} ${w} ${h}`}
+      className={cn("pointer-events-none overflow-visible", className)}
     >
-      {shaft.map((p, idx) => (
-        <path
-          key={`s-${idx}`}
-          d={p.d}
-          stroke={p.stroke}
-          strokeWidth={p.strokeWidth}
-          strokeLinecap="round"
-          fill="none"
-        />
-      ))}
-      {head.map((p, idx) => (
-        <path
-          key={`h-${idx}`}
-          d={p.d}
-          stroke={p.stroke}
-          strokeWidth={p.strokeWidth}
-          strokeLinecap="round"
-          fill="none"
-        />
-      ))}
+      <path
+        d={`M ${from[0]} ${from[1]} Q ${mx} ${my} ${to[0]} ${to[1]}`}
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d={`M ${hx1} ${hy1} L ${to[0]} ${to[1]} L ${hx2} ${hy2}`}
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
     </svg>
   );
 }

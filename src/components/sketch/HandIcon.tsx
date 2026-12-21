@@ -1,6 +1,4 @@
 import * as React from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { useReducedMotion } from "@/app/QualityProvider";
 import { cn } from "@/lib/utils";
 
 export const HAND_ICON_NAMES = [
@@ -26,7 +24,6 @@ export type HandIconName = (typeof HAND_ICON_NAMES)[number];
 export function HandIcon({
   name,
   size = 24,
-  drawIn = false,
   className,
 }: {
   name: HandIconName;
@@ -34,39 +31,13 @@ export function HandIcon({
   drawIn?: boolean;
   className?: string;
 }) {
-  const svgRef = React.useRef<SVGSVGElement | null>(null);
-  const reducedMotion = useReducedMotion();
 
   if (!HAND_ICON_NAMES.includes(name)) {
     throw new Error(`Unknown HandIcon name: "${String(name)}"`);
   }
 
-  useGSAP(
-    () => {
-      if (!drawIn || reducedMotion || !svgRef.current) return;
-      const paths = svgRef.current.querySelectorAll("path, circle, rect, polygon");
-      gsap.fromTo(
-        paths,
-        { drawSVG: "0%" },
-        {
-          drawSVG: "100%",
-          duration: 0.55,
-          stagger: 0.05,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: svgRef.current,
-            start: "top 92%",
-            once: true,
-          },
-        },
-      );
-    },
-    { scope: svgRef, dependencies: [drawIn, reducedMotion] },
-  );
-
   return (
     <svg
-      ref={svgRef}
       viewBox="0 0 28 28"
       width={size}
       height={size}

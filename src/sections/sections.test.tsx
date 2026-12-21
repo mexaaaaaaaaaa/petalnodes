@@ -18,7 +18,7 @@ import {
 } from "@/content";
 import { HAND_ICON_NAMES, HandIcon, RoughBox, StickerButton } from "@/components/sketch";
 import { Nav } from "@/components/layout/Nav";
-import DoodleCrewFooter from "@/components/ui/doodle-crew-footer";
+import { CleanFooter } from "@/components/layout/CleanFooter";
 import { PlanCard } from "@/sections/plans/PlanCard";
 import { RewardsSection } from "@/sections/plans/RewardsSection";
 import { PlansHighlight } from "@/sections/home/PlansHighlight";
@@ -50,12 +50,11 @@ describe("Sketch kit components", () => {
     });
   });
 
-  it("RoughBox renders identical SVG paths for the same seed", () => {
-    const a = renderToStaticMarkup(<RoughBox seed={42}><span>One</span></RoughBox>);
-    const b = renderToStaticMarkup(<RoughBox seed={42}><span>One</span></RoughBox>);
-    assert.equal(a, b);
-    const c = renderToStaticMarkup(<RoughBox seed={99}><span>One</span></RoughBox>);
-    assert.notEqual(a, c);
+  it("RoughBox renders a clean card with its children", () => {
+    const html = renderToStaticMarkup(<RoughBox seed={42}><span>One</span></RoughBox>);
+    assert.ok(html.includes("One"));
+    assert.ok(html.includes("rounded-lg"));
+    assert.ok(!html.includes("<svg"));
   });
 
   it("StickerButton supports router links, external anchors, disabled, and loading states", () => {
@@ -248,33 +247,24 @@ describe("Plans, Rewards, Trust, FAQ, Static story, 404, Nav & Footer", () => {
     assert.ok(html.includes(notFound.ctaLabel));
   });
 
-  it("Footer renders PETALNODES sr heading, Mojang disclaimer, hides TikTok, and preserves defaults", () => {
-    const petalHtml = renderToStaticMarkup(
-      <DoodleCrewFooter
-        wordmark={footerConfig.wordmark}
-        brand={footerConfig.brand}
-        blurb={footerConfig.blurb}
-        tagline={footerConfig.tagline}
-        palette={footerConfig.palette}
-        columns={footerConfig.columns}
-        actions={footerConfig.actions}
-        copyright={footerConfig.copyright}
-        legal={footerConfig.legal}
-        socials={footerConfig.socials}
-        doodles={footerConfig.doodles}
-        doodleCount={footerConfig.doodleCount}
-        crew={footerConfig.crew}
-        logo={<span>CUSTOM_LOGO</span>}
-      />,
+  it("CleanFooter renders wordmark, disclaimer, columns and actions", () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <CleanFooter />
+      </MemoryRouter>,
     );
-    assert.ok(petalHtml.includes(brand.wordmark));
-    assert.ok(petalHtml.includes(brand.disclaimer));
-    assert.ok(!petalHtml.toLowerCase().includes("tiktok"));
-    assert.ok(petalHtml.includes("CUSTOM_LOGO"));
-
-    const defaultHtml = renderToStaticMarkup(<DoodleCrewFooter />);
-    assert.ok(defaultHtml.includes("Bruno"));
-    assert.ok(defaultHtml.includes("Juno"));
-    assert.ok(!defaultHtml.includes("CUSTOM_LOGO"));
+    assert.ok(html.includes(brand.wordmark));
+    assert.ok(html.includes(brand.disclaimer));
+    assert.ok(!html.toLowerCase().includes("tiktok"));
+    for (const col of footerConfig.columns) {
+      assert.ok(html.includes(col.title), `Missing footer column ${col.title}`);
+      for (const link of col.links) {
+        assert.ok(html.includes(link.label), `Missing footer link ${link.label}`);
+      }
+    }
+    for (const action of footerConfig.actions) {
+      assert.ok(html.includes(action.label));
+      assert.ok(html.includes(`href="${action.href}"`));
+    }
   });
 });

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { finalCta } from "@/content";
-import { Nodey, RoughBox, StickerButton } from "@/components/sketch";
+import { RoughBox, StickerButton } from "@/components/sketch";
+import { PetalMark } from "@/components/layout/PetalMark";
 
 export function FinalCTA() {
   return (
@@ -10,14 +11,14 @@ export function FinalCTA() {
     >
       <RoughBox
         seed={512}
-        bgClassName="bg-paper-shade"
+        bgClassName="bg-blossom-50"
         padding="p-8 md:p-12"
         drawIn
         className="shadow-[5px_6px_0_var(--color-ink)]"
       >
         <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
           <div className="shrink-0 flex justify-center">
-            <Nodey size={104} holdingSapling boil />
+            <PetalMark size={96} className="text-blossom-600" />
           </div>
 
           <div className="text-center md:text-left flex-1">

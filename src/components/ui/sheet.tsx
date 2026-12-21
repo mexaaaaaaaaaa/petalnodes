@@ -15,7 +15,7 @@ const SheetOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-ink/35 transition-opacity",
+      "sheet-overlay fixed inset-0 z-50 bg-[#1d1424]/60 backdrop-blur-[2px]",
       className,
     )}
     {...props}
@@ -32,25 +32,18 @@ const SheetContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed inset-y-0 right-0 z-50 h-full w-[86vw] max-w-sm notebook-ruled border-l-2 border-ink p-6 shadow-[-6px_0_0_var(--color-ink)] flex flex-col focus:outline-none",
+        "sheet-content fixed inset-y-0 right-0 z-50 flex h-full w-[88vw] max-w-sm flex-col bg-[#f7f1e5] p-6 text-ink shadow-2xl focus:outline-none",
         className,
       )}
       {...props}
     >
-      {/* Notebook margin red-pink rule */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-9 w-[1.5px] bg-blossom-400/55"
-      />
       <DialogPrimitive.Close
         aria-label="Close navigation menu"
-        className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-sm border-2 border-ink bg-paper text-ink shadow-[2px_2px_0_var(--color-ink)] hover:bg-blossom-50 cursor-pointer"
+        className="absolute right-4 top-4 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink/20 bg-white/60 text-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-blossom-400"
       >
         <X className="h-5 w-5" />
       </DialogPrimitive.Close>
-      <div className="relative z-10 flex flex-1 flex-col pl-6 pt-8">
-        {children}
-      </div>
+      <div className="relative z-10 flex flex-1 flex-col pt-10">{children}</div>
     </DialogPrimitive.Content>
   </SheetPortal>
 ));

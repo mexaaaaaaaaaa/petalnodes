@@ -45,10 +45,10 @@ export function StickerButton({
 
   const variantClasses =
     variant === "primary"
-      ? "bg-blossom-600 text-white hover:bg-blossom-600/95"
+      ? "bg-[#e85d8a] text-ink border-dashed border-ink/40 shadow-[3px_3px_0_rgba(37,26,48,0.85)] hover:bg-[#ef739a]"
       : variant === "dark"
-        ? "bg-ink text-paper hover:bg-ink/90"
-        : "bg-paper text-ink hover:bg-blossom-50";
+        ? "bg-ink text-paper hover:bg-[#3a2d42]"
+        : "border-ink/15 bg-white text-ink hover:border-ink/30 hover:bg-blossom-50";
 
   const sizeClasses =
     size === "sm"
@@ -63,11 +63,11 @@ export function StickerButton({
       : "";
 
   const sharedClass = cn(
-    "sticker-btn rounded-sm font-display font-bold whitespace-nowrap shrink-0 select-none focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-ink focus-visible:outline-offset-3",
+    "sticker-btn font-semibold whitespace-nowrap shrink-0 select-none focus-visible:outline-2 focus-visible:outline-blossom-600 focus-visible:outline-offset-3",
     isInert
-      ? "opacity-60 cursor-not-allowed pointer-events-none shadow-[1px_1px_0_var(--color-ink)]"
+      ? "opacity-60 cursor-not-allowed pointer-events-none"
       : "cursor-pointer",
-    isPressed && !isInert && "translate-y-[2px] translate-x-[2px] shadow-[1px_1px_0_var(--color-ink)]",
+    isPressed && !isInert && "scale-[0.98]",
     variantClasses,
     sizeClasses,
     devTodoClass,

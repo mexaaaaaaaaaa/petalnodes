@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ExternalLink, Menu } from "lucide-react";
+import { ArrowUpRight, Menu } from "lucide-react";
 import { brand, isTodo, links, nav } from "@/content";
-import { Nodey, StickerButton, WashiTape } from "@/components/sketch";
+import { StickerButton } from "@/components/sketch";
 import {
   Sheet,
   SheetContent,
@@ -10,6 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { PetalMark } from "./PetalMark";
 
 export function Nav() {
   const location = useLocation();
@@ -22,29 +23,19 @@ export function Nav() {
     const onScroll = () => {
       const y = window.scrollY;
       const delta = y - lastYRef.current;
-      setScrolled(y > 80);
-
-      const storyEl = document.getElementById("story");
-      let inStoryPin = false;
-      if (storyEl && location.pathname === "/") {
-        const rect = storyEl.getBoundingClientRect();
-        inStoryPin = rect.top <= 0 && rect.bottom > window.innerHeight * 0.6;
-      }
-
-      if (y <= 40) {
-        setHidden(false);
-      } else if (delta > 6) {
-        setHidden(true);
-      } else if (delta < -6) {
-        setHidden(false);
-      } else if (inStoryPin && delta >= 0) {
-        setHidden(true);
-      }
+      setScrolled(y > 24);
+      if (y <= 40 || sheetOpen) setHidden(false);
+      else if (delta > 8) setHidden(true);
+      else if (delta < -8) setHidden(false);
       lastYRef.current = y;
     };
-
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, [sheetOpen]);
+
+  React.useEffect(() => {
+    setSheetOpen(false);
   }, [location.pathname]);
 
   const isDev = Boolean(import.meta.env?.DEV);
@@ -52,43 +43,36 @@ export function Nav() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-40 transition-transform duration-300",
-        hidden ? "-translate-y-[125%]" : "translate-y-0",
+        "fixed inset-x-0 top-0 z-40 transition-transform duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]",
+        hidden ? "-translate-y-[130%]" : "translate-y-0",
       )}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
+      <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
         <div
           className={cn(
-            "relative flex items-center justify-between gap-3 xl:gap-5 px-3.5 xl:px-4 py-2.5 transition-all duration-200",
+            "flex items-center justify-between gap-4 rounded-full px-4 py-2.5 transition-all duration-300",
             scrolled
-              ? "bg-paper border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] rounded-sm"
-              : "bg-transparent border-2 border-transparent",
+              ? "border border-ink/10 bg-[#f7f1e5]/85 shadow-[0_16px_40px_-24px_rgba(43,34,48,0.45)] backdrop-blur-xl"
+              : "border border-transparent bg-transparent",
           )}
         >
-          {scrolled && (
-            <div className="pointer-events-none absolute -top-3 right-10 hidden sm:block">
-              <WashiTape rotation={5} length={72} />
-            </div>
-          )}
-
-          {/* Zone 1: Brand logo */}
           <Link
             to="/"
             onClick={() => setSheetOpen(false)}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-ink focus-visible:outline-offset-4 rounded-sm"
+            className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full focus-visible:outline-2 focus-visible:outline-blossom-600 focus-visible:outline-offset-4"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-paper shadow-[2px_2px_0_var(--color-ink)] transition-transform duration-200 group-hover:-rotate-6">
-              <Nodey size={26} boil={false} />
-            </span>
-            <span className="font-display-tight text-xl text-ink lowercase">
+            <PetalMark
+              size={28}
+              className="text-blossom-600 transition-transform duration-500 group-hover:rotate-[72deg]"
+            />
+            <span className="font-display-tight text-xl lowercase text-ink">
               {brand.logoText}
             </span>
           </Link>
 
-          {/* Zone 2: Desktop nav links */}
           <nav
             aria-label="Primary"
-            className="hidden lg:flex items-center gap-3.5 xl:gap-6 text-[13px] xl:text-[15px] font-bold text-ink"
+            className="hidden items-center gap-6 text-[14px] font-medium text-ink-soft lg:flex xl:gap-7"
           >
             {nav.routeItems.map((item) => {
               const active =
@@ -100,8 +84,11 @@ export function Nav() {
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "whitespace-nowrap shrink-0 hover:text-blossom-600 transition-colors underline-offset-4 hover:underline decoration-wavy decoration-blossom-600",
-                    active && "text-blossom-600 underline",
+                    "relative shrink-0 whitespace-nowrap py-1 transition-colors hover:text-ink",
+                    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:origin-left after:rounded-full after:bg-blossom-600 after:transition-transform after:duration-300",
+                    active
+                      ? "font-semibold text-ink after:scale-x-100"
+                      : "after:scale-x-0 hover:after:scale-x-100",
                   )}
                 >
                   {item.label}
@@ -120,24 +107,20 @@ export function Nav() {
                     if (todo) e.preventDefault();
                   }}
                   title={todo && isDev ? "TODO: link" : undefined}
-                  className={cn(
-                    "inline-flex items-center gap-1 whitespace-nowrap shrink-0 hover:text-blossom-600 transition-colors underline-offset-4 hover:underline decoration-wavy decoration-blossom-600",
-                    todo && isDev && "border-b border-dashed border-blossom-600/60",
-                  )}
+                  className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap py-1 transition-colors hover:text-ink"
                 >
-                  <span>{item.label}</span>
-                  <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                  {item.label}
+                  <ArrowUpRight className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
                 </a>
               );
             })}
           </nav>
 
-          {/* Zone 3: Client Area CTA + Mobile Sheet */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex shrink-0 items-center gap-2.5">
             <StickerButton
               href={nav.ctaHref}
               external
-              variant="primary"
+              variant="dark"
               size="sm"
               className="hidden sm:inline-flex"
             >
@@ -149,17 +132,26 @@ export function Nav() {
                 <button
                   type="button"
                   aria-label="Open menu"
-                  className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-sm border-2 border-ink bg-paper text-ink shadow-[2px_2px_0_var(--color-ink)] hover:bg-blossom-50 cursor-pointer"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink/15 bg-white/70 text-ink backdrop-blur transition hover:bg-white lg:hidden"
                 >
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
               </SheetTrigger>
               <SheetContent>
-                <SheetTitle className="font-handwriting text-2xl font-bold text-ink mb-6">
-                  {brand.logoText} notebook
+                <SheetTitle className="mb-2 flex items-center gap-2.5">
+                  <PetalMark size={26} className="text-blossom-400" />
+                  <span className="font-display-tight text-2xl lowercase">
+                    {brand.logoText}
+                  </span>
                 </SheetTitle>
-                <nav aria-label="Mobile" className="flex flex-col gap-3 flex-1 overflow-y-auto">
-                  {nav.routeItems.map((item) => {
+                <p className="mb-8 text-sm text-ink-soft">
+                  {brand.oneLiner}
+                </p>
+                <nav
+                  aria-label="Mobile"
+                  className="flex flex-1 flex-col overflow-y-auto"
+                >
+                  {nav.routeItems.map((item, i) => {
                     const active =
                       item.to === "/"
                         ? location.pathname === "/"
@@ -169,16 +161,17 @@ export function Nav() {
                         key={item.to}
                         to={item.to}
                         onClick={() => setSheetOpen(false)}
+                        style={{ "--link-index": i } as React.CSSProperties}
                         className={cn(
-                          "font-handwriting text-xl font-semibold text-ink hover:text-blossom-600 py-1",
-                          active && "text-blossom-600 underline decoration-wavy",
+                          "sheet-link border-b border-ink/10 py-3.5 font-display text-[26px] font-bold leading-tight text-ink transition-colors hover:text-blossom-600",
+                          active && "text-blossom-600",
                         )}
                       >
                         {item.label}
                       </Link>
                     );
                   })}
-                  {nav.externalItems.map((item) => {
+                  {nav.externalItems.map((item, i) => {
                     const todo = isTodo(item.href);
                     return (
                       <a
@@ -190,16 +183,20 @@ export function Nav() {
                           if (todo) e.preventDefault();
                           setSheetOpen(false);
                         }}
-                        title={todo && isDev ? "TODO: link" : undefined}
-                        className="inline-flex items-center gap-2 font-handwriting text-xl font-semibold text-ink hover:text-blossom-600 py-1"
+                        style={
+                          {
+                            "--link-index": nav.routeItems.length + i,
+                          } as React.CSSProperties
+                        }
+                        className="sheet-link inline-flex items-center gap-2 border-b border-ink/10 py-3.5 font-display text-[26px] font-bold leading-tight text-ink transition-colors hover:text-blossom-600"
                       >
-                        <span>{item.label}</span>
-                        <ExternalLink className="h-4 w-4 opacity-70" aria-hidden="true" />
+                        {item.label}
+                        <ArrowUpRight className="h-5 w-5 opacity-60" aria-hidden="true" />
                       </a>
                     );
                   })}
                 </nav>
-                <div className="pt-5 border-t border-dashed border-paper-line space-y-2.5">
+                <div className="space-y-2.5 pt-6">
                   <StickerButton
                     href={nav.ctaHref}
                     external

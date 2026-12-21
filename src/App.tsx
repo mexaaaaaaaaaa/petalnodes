@@ -4,19 +4,19 @@ import { QualityProvider } from "@/app/QualityProvider";
 import { SmoothScrollProvider, useSmoothScroll } from "@/app/SmoothScroll";
 import { PageShell } from "@/components/layout/PageShell";
 import { brand } from "@/content";
-import { ScrollTrigger } from "@/lib/gsap";
 import { chapterStart } from "@/lib/storyStore";
 import Home from "@/pages/Home";
-import Plans from "@/pages/Plans";
-import VpsHosting from "@/pages/VpsHosting";
-import BotHosting from "@/pages/BotHosting";
-import Locations from "@/pages/Locations";
-import Docs from "@/pages/Docs";
-import Modpacks from "@/pages/Modpacks";
-import About from "@/pages/About";
-import Contact from "@/pages/Contact";
-import LegalPage from "@/pages/LegalPage";
-import NotFound from "@/pages/NotFound";
+
+const Plans = React.lazy(() => import("@/pages/Plans"));
+const VpsHosting = React.lazy(() => import("@/pages/VpsHosting"));
+const BotHosting = React.lazy(() => import("@/pages/BotHosting"));
+const Locations = React.lazy(() => import("@/pages/Locations"));
+const Docs = React.lazy(() => import("@/pages/Docs"));
+const Modpacks = React.lazy(() => import("@/pages/Modpacks"));
+const About = React.lazy(() => import("@/pages/About"));
+const Contact = React.lazy(() => import("@/pages/Contact"));
+const LegalPage = React.lazy(() => import("@/pages/LegalPage"));
+const NotFound = React.lazy(() => import("@/pages/NotFound"));
 
 const DevSketchLazy = (import.meta.env && import.meta.env.DEV)
   ? React.lazy(() => import("@/pages/DevSketch"))
@@ -129,7 +129,6 @@ function RouteMetaAndScrollSync() {
         } else {
           scrollToStoryProgress(chapterStart("roots") + 0.01);
         }
-        ScrollTrigger.refresh();
       }, 120);
       return () => window.clearTimeout(id);
     }
@@ -145,10 +144,7 @@ function RouteMetaAndScrollSync() {
     }
 
     window.scrollTo({ top: 0, behavior: "auto" });
-    const id = window.setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 60);
-    return () => window.clearTimeout(id);
+    return undefined;
   }, [location.pathname, location.hash, scrollToStoryProgress, scrollToTarget]);
 
   return null;
@@ -161,6 +157,13 @@ export default function App() {
         <SmoothScrollProvider>
           <RouteMetaAndScrollSync />
           <PageShell>
+            <React.Suspense
+              fallback={
+                <div className="flex min-h-svh items-center justify-center pt-24 text-sm font-medium text-ink-soft">
+                  Loading…
+                </div>
+              }
+            >
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/plans" element={<Plans />} />
@@ -196,6 +199,7 @@ export default function App() {
               )}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </React.Suspense>
           </PageShell>
         </SmoothScrollProvider>
       </BrowserRouter>

@@ -121,7 +121,6 @@ export interface PlanCardProps {
 export function PlanCard({
   plan,
   variant = "compact",
-  tiltDeg = 0,
   className,
 }: PlanCardProps) {
   const priceIsTodo = isTodo(plan.priceMonthly);
@@ -130,9 +129,8 @@ export function PlanCard({
   return (
     <article
       data-plan-id={plan.id}
-      style={tiltDeg ? { transform: `rotate(${tiltDeg}deg)` } : undefined}
       className={cn(
-        "relative flex flex-col transition-transform duration-200 hover:-translate-y-1",
+        "relative flex flex-col transition-transform duration-300 hover:-translate-y-1.5",
         className,
       )}
     >

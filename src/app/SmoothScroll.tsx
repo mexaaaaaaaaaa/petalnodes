@@ -1,7 +1,6 @@
 import * as React from "react";
 import { ReactLenis, useLenis } from "lenis/react";
 import type Lenis from "lenis";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useQualityTier } from "./QualityProvider";
 
 interface SmoothScrollContextValue {
@@ -16,32 +15,18 @@ const SmoothScrollContext = React.createContext<SmoothScrollContextValue>({
   scrollToStoryProgress: () => {},
 });
 
-function LenisGsapBridge({
+function LenisRefBridge({
   lenisRef,
 }: {
   lenisRef: React.MutableRefObject<Lenis | null>;
 }) {
-  const lenis = useLenis(() => {
-    ScrollTrigger.update();
-  });
-
+  const lenis = useLenis();
   React.useEffect(() => {
     lenisRef.current = lenis ?? null;
-    if (!lenis) return;
-
-    const update = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-
-    gsap.ticker.add(update);
-    gsap.ticker.lagSmoothing(0);
-
     return () => {
-      gsap.ticker.remove(update);
       lenisRef.current = null;
     };
   }, [lenis, lenisRef]);
-
   return null;
 }
 
@@ -60,20 +45,21 @@ export function SmoothScrollProvider({
     (target: string | number | HTMLElement, offset = 0) => {
       const l = lenisRef.current;
       if (l && !isStatic) {
-        l.scrollTo(target, { offset, duration: 1.05 });
+        l.scrollTo(target, { offset, duration: 1.15 });
         return;
       }
+      const behavior = reducedMotion ? "auto" : "smooth";
       if (typeof target === "number") {
-        window.scrollTo({ top: target + offset, behavior: reducedMotion ? "auto" : "smooth" });
-      } else if (typeof target === "string") {
-        const el = document.querySelector(target);
-        if (el) {
+        window.scrollTo({ top: target + offset, behavior });
+      } else {
+        const el =
+          typeof target === "string"
+            ? document.querySelector(target)
+            : target;
+        if (el instanceof HTMLElement) {
           const top = el.getBoundingClientRect().top + window.scrollY + offset;
-          window.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
+          window.scrollTo({ top, behavior });
         }
-      } else if (target instanceof HTMLElement) {
-        const top = target.getBoundingClientRect().top + window.scrollY + offset;
-        window.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
       }
     },
     [isStatic, reducedMotion],
@@ -82,15 +68,11 @@ export function SmoothScrollProvider({
   const scrollToStoryProgress = React.useCallback(
     (progress: number) => {
       const clamped = Math.max(0, Math.min(1, progress));
-      const st = ScrollTrigger.getById("petalnode-story");
-      if (st) {
-        const targetY = st.start + (st.end - st.start) * clamped;
-        scrollToTarget(targetY);
-        return;
-      }
       const storyEl = document.getElementById("story");
       if (storyEl) {
-        scrollToTarget(storyEl);
+        const total = storyEl.offsetHeight - window.innerHeight;
+        const top = storyEl.getBoundingClientRect().top + window.scrollY;
+        scrollToTarget(total > 0 ? top + total * clamped : top);
       }
     },
     [scrollToTarget],
@@ -111,8 +93,8 @@ export function SmoothScrollProvider({
 
   return (
     <SmoothScrollContext.Provider value={value}>
-      <ReactLenis root options={{ autoRaf: false, lerp: 0.1 }}>
-        <LenisGsapBridge lenisRef={lenisRef} />
+      <ReactLenis root options={{ autoRaf: true, lerp: 0.085 }}>
+        <LenisRefBridge lenisRef={lenisRef} />
         {children}
       </ReactLenis>
     </SmoothScrollContext.Provider>
