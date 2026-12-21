@@ -110,12 +110,19 @@ export function CameraRig({
     _look.copy(k0.look).lerp(k1.look, localT);
 
     if (isMobile) {
-      // Narrow portrait: pull back as the island grows so the whole voxel
-      // island fits the width, and aim below it so it sits in the top
-      // ~45% of the stage with the chapter panel underneath.
-      const pull = 1 + THREE.MathUtils.smoothstep(p, 0.08, 0.4) * 0.95;
-      _pos.sub(_look).multiplyScalar(pull).add(_look);
-      _look.y -= _pos.distanceTo(_look) * 0.17;
+      // Portrait framing: horizontal FOV is tiny, so enforce an
+      // aspect-derived minimum distance at EVERY chapter (incl. the
+      // Neighbors close-up and Bloom) so the whole voxel island —
+      // grass, dirt cone, cherry tree, house — fits the width with
+      // margin. Aim below the island so it sits in the top ~45% of
+      // the stage, clear of the cream chapter sheet underneath.
+      const aspect = size.width / Math.max(1, size.height);
+      const fitDistance = THREE.MathUtils.clamp(33 / Math.max(aspect, 0.35), 54, 86);
+      const heroScale = 0.92 + 0.08 * THREE.MathUtils.smoothstep(p, 0.04, 0.2);
+      const distance = fitDistance * heroScale;
+      _look.set(0, p < 0.1 ? 0.8 : -0.5, 0);
+      _pos.sub(_look).normalize().multiplyScalar(distance).add(_look);
+      _look.y -= distance * 0.2;
     }
 
     // Subtle slow orbit in Neighbors and Bloom

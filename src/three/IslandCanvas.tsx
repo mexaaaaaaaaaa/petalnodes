@@ -8,6 +8,7 @@ import { buildIsland, type IslandAnchors } from "./island/islandGenerator";
 import { IslandBlocks } from "./island/IslandBlocks";
 import {
   PetalsAndFireflies,
+  PondFish,
   ShieldDomeAndAttacks,
   SkyAndLights,
   VoxelMascots,
@@ -151,7 +152,7 @@ export default function IslandCanvas({
       shadows={tier !== "low" && !isSoftwareGl}
       dpr={dpr}
       frameloop={isSoftwareGl ? "demand" : inView ? "always" : "demand"}
-      camera={{ fov: isMobile ? 48 : 38, near: 0.1, far: 260, position: [3.1, 2.7, 3.6] }}
+      camera={{ fov: isMobile ? 55 : 38, near: 0.1, far: 260, position: [3.1, 2.7, 3.6] }}
       gl={{
         antialias: !isSoftwareGl && tier === "high",
         alpha: false,
@@ -185,6 +186,7 @@ export default function IslandCanvas({
       <IslandBlocks blocks={island.blocks} tier={tier} />
       <ShieldDomeAndAttacks />
       <PetalsAndFireflies tier={tier} />
+      <PondFish />
       <VoxelMascots anchors={island.anchors as IslandAnchors} />
       <CameraRig
         anchors={island.anchors}

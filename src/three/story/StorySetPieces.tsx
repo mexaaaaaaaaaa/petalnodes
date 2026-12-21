@@ -265,10 +265,10 @@ export function ShieldDomeAndAttacks({
               float cell = sin(vLocalPos.x * 2.2) * cos(vLocalPos.y * 2.2) * sin(vLocalPos.z * 2.2);
               float shimmerBand = exp(-pow((hNorm - uShimmer) * 7.0, 2.0)) * step(0.01, uShimmer);
 
-              vec3 basePink = vec3(1.0, 0.788, 0.839); // #FFC9D6
+              vec3 basePink = vec3(1.0, 0.62, 0.76);
               vec3 rimPink  = vec3(1.45, 0.62, 0.85);  // Emissive bloom rim
               vec3 col = mix(basePink, rimPink, clamp(fresnel + shimmerBand * 0.9, 0.0, 1.0));
-              float alpha = (0.14 + fresnel * 0.52 + abs(cell) * 0.08 + shimmerBand * 0.45) * growMask * uFade;
+              float alpha = (0.3 + fresnel * 0.68 + abs(cell) * 0.16 + shimmerBand * 0.5) * growMask * uFade;
               gl_FragColor = vec4(col, alpha);
             }
           `}
@@ -494,6 +494,61 @@ export function VoxelMascots({ anchors }: { anchors: IslandAnchors }) {
           <meshBasicMaterial color="#2B2230" />
         </mesh>
       </group>
+    </group>
+  );
+}
+
+/**
+ * Koi fish circling in the pond (appears with the Build chapter, when
+ * the pond blocks do). Small voxel fish: body + tail fin, orange/white.
+ */
+export function PondFish() {
+  const groupRef = React.useRef<THREE.Group | null>(null);
+  const fishRefs = React.useRef<(THREE.Group | null)[]>([]);
+  useFrame(({ clock }) => {
+    const p = storyStore.progress;
+    const visible = p > 0.52;
+    if (groupRef.current) groupRef.current.visible = visible;
+    if (!visible) return;
+    const t = clock.getElapsedTime();
+    fishRefs.current.forEach((fish, i) => {
+      if (!fish) return;
+      const angle = t * (0.55 + i * 0.13) + i * 2.2;
+      const radius = 1.15 + i * 0.35;
+      // Pond centre is around (7, ground, -5) at full size; y is set
+      // generously so fish sit at the water surface on both tiers.
+      fish.position.set(
+        6.2 + Math.cos(angle) * radius,
+        0.55 + Math.sin(t * 2 + i) * 0.06,
+        -4.4 + Math.sin(angle) * radius,
+      );
+      fish.rotation.y = -angle;
+      fish.rotation.z = Math.sin(t * 6 + i * 2) * 0.18;
+    });
+  });
+  return (
+    <group ref={groupRef}>
+      {["#f08a3c", "#fff7ee", "#e2557b"].map((color, i) => (
+        <group
+          key={color}
+          ref={(el) => {
+            fishRefs.current[i] = el;
+          }}
+        >
+          <mesh>
+            <boxGeometry args={[0.62, 0.2, 0.26]} />
+            <meshStandardMaterial color={color} roughness={0.6} />
+          </mesh>
+          <mesh position={[-0.42, 0, 0]} rotation={[0, 0, 0.5]}>
+            <boxGeometry args={[0.26, 0.34, 0.08]} />
+            <meshStandardMaterial color={color} roughness={0.6} />
+          </mesh>
+          <mesh position={[0.24, 0.05, 0.14]}>
+            <boxGeometry args={[0.07, 0.07, 0.03]} />
+            <meshBasicMaterial color="#251a30" />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }

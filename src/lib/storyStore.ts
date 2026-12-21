@@ -54,7 +54,7 @@ export function chapterProgress(progress: number, id: ChapterId): number {
 /**
  * Pure mapping from global story progress (0..1) to world-space color reveal
  * radius in blocks around the seed anchor.
- * - Hero (0..0.10): 0 (fully sketch)
+ * - Hero (0..0.10): ~7.5 (seed + nearby blocks colored, sketch at edges)
  * - End of Roots (0.28): ~8 blocks
  * - End of Shield (0.46): ~16 blocks
  * - End of Build (0.66): ~26 blocks
@@ -62,23 +62,26 @@ export function chapterProgress(progress: number, id: ChapterId): number {
  */
 export function revealRadiusFor(progress: number): number {
   const p = clamp01(progress);
-  if (p <= 0.08) return 0;
+  // Hero starts partly colored: the seed block and nearby grass/dirt/
+  // cherry blocks read as real Minecraft blocks immediately, with the
+  // pencil sketch only at the island's edges.
+  if (p <= 0.08) return 7.5;
   if (p <= 0.28) {
     const t = (p - 0.08) / 0.2;
-    return 8 * t;
+    return 7.5 + 6.5 * t;
   }
   if (p <= 0.46) {
     const t = (p - 0.28) / 0.18;
-    return 8 + 8 * t;
+    return 14 + 6 * t;
   }
   if (p <= 0.66) {
     const t = (p - 0.46) / 0.2;
-    return 16 + 10 * t;
+    return 20 + 9 * t;
   }
   if (p <= 0.86) {
     const t = (p - 0.66) / 0.2;
-    return 26 + 8 * t;
+    return 29 + 8 * t;
   }
   const t = (p - 0.86) / 0.14;
-  return 34 + 26 * t;
+  return 37 + 26 * t;
 }

@@ -105,7 +105,7 @@ function StoryInteractive() {
       ref={sectionRef}
       id="story"
       aria-label="Petalnodes hosting story"
-      className="relative h-[470svh] bg-[#f7f1e5] lg:h-[552svh]"
+      className="relative h-[428svh] bg-[#f7f1e5] lg:h-[552svh]"
     >
       <div
         className="sticky top-0 flex h-svh flex-col overflow-hidden bg-[#f7f1e5]"
@@ -159,14 +159,14 @@ function StoryInteractive() {
           <div className="relative min-h-[23rem] sm:min-h-[25rem] lg:min-h-[30rem]">
             {chapters.map((ch, i) => {
               const d = progress * count - i;
-              const opacity = clamp01(1 - Math.abs(d) * 1.15);
+              const opacity = Math.pow(clamp01(1 - Math.abs(d) * 1.35), 1.6);
               const isActive = i === active;
               return (
                 <article
                   key={ch.id}
                   id={`chapter-${ch.id}`}
                   aria-hidden={!isActive}
-                  className="absolute inset-0 flex flex-col justify-end lg:justify-center"
+                  className="absolute inset-0 flex flex-col justify-end pt-14 lg:justify-center lg:pt-0"
                   style={{
                     opacity,
                     transform: `translateY(${(-d * 44).toFixed(1)}px)`,
@@ -175,10 +175,10 @@ function StoryInteractive() {
                     visibility: opacity <= 0.01 ? "hidden" : "visible",
                   }}
                 >
-                  <span aria-hidden="true" className="pointer-events-none absolute -top-6 right-0 select-none font-display text-[7rem] font-extrabold leading-none text-ink/[0.05] lg:text-[10rem]">
+                  <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1 select-none font-display text-[5.5rem] font-extrabold leading-none text-ink/[0.05] lg:-top-6 lg:right-0 lg:text-[10rem]">
                     {String(i).padStart(2, "0")}
                   </span>
-                  <p className="atlas-eyebrow text-base sm:text-lg">
+                  <p className="atlas-eyebrow mt-2 text-base sm:text-lg lg:mt-0">
                     {ch.kicker ?? ch.eyebrow ?? ch.vineLabel}
                   </p>
                   {i === 0 ? (
