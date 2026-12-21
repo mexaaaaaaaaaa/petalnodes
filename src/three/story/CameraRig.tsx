@@ -109,6 +109,15 @@ export function CameraRig({
     _pos.copy(k0.pos).lerp(k1.pos, localT);
     _look.copy(k0.look).lerp(k1.look, localT);
 
+    if (isMobile) {
+      // Narrow portrait: pull back as the island grows so the whole voxel
+      // island fits the width, and aim below it so it sits in the top
+      // ~45% of the stage with the chapter panel underneath.
+      const pull = 1 + THREE.MathUtils.smoothstep(p, 0.08, 0.4) * 0.95;
+      _pos.sub(_look).multiplyScalar(pull).add(_look);
+      _look.y -= _pos.distanceTo(_look) * 0.17;
+    }
+
     // Subtle slow orbit in Neighbors and Bloom
     if (p > 0.65) {
       const orbitAmp = THREE.MathUtils.smoothstep(p, 0.66, 0.9) * 1.4;

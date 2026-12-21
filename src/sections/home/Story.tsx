@@ -6,6 +6,11 @@ import { useQualityTier, useReducedMotion } from "@/app/QualityProvider";
 import { useSmoothScroll } from "@/app/SmoothScroll";
 import { StickerButton } from "@/components/sketch";
 import { AtlasIsland } from "@/components/layout/AtlasIsland";
+import { storyStore } from "@/lib/storyStore";
+
+// Real voxel island (three.js), lazy so first paint is DOM. The flat SVG
+// AtlasIsland is only the loading / no-WebGL fallback.
+const IslandCanvas = React.lazy(() => import("@/three/IslandCanvas"));
 import { cn } from "@/lib/utils";
 import { StoryStatic } from "./StoryStatic";
 
@@ -41,7 +46,8 @@ export function Story() {
 function StoryInteractive() {
   const sectionRef = React.useRef<HTMLElement | null>(null);
   const [progress, setProgress] = React.useState(0);
-  const [par, setPar] = React.useState({ x: 0, y: 0 });
+  const [inView, setInView] = React.useState(true);
+  const [canvasReady, setCanvasReady] = React.useState(false);
   const { scrollToTarget } = useSmoothScroll();
   const chapters = story.chapters;
   const count = chapters.length;
@@ -56,6 +62,7 @@ function StoryInteractive() {
       if (!el) return;
       const total = el.offsetHeight - window.innerHeight;
       const p = total > 0 ? clamp01(-el.getBoundingClientRect().top / total) : 0;
+      storyStore.progress = p;
       setProgress((prev) => (Math.abs(prev - p) > 0.0005 ? p : prev));
     };
     const onScroll = () => {
@@ -72,6 +79,17 @@ function StoryInteractive() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
+  }, []);
+
+  React.useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
+      { rootMargin: "20% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   const goToChapter = (index: number) => {
@@ -91,13 +109,23 @@ function StoryInteractive() {
     >
       <div
         className="sticky top-0 flex h-svh flex-col overflow-hidden bg-[#f7f1e5]"
-        onPointerMove={(e) => {
-          if (e.pointerType !== "mouse") return;
-          const r = e.currentTarget.getBoundingClientRect();
-          setPar({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 });
-        }}
       >
-        {/* Soft tint that crossfades per chapter — no canvas, no 3D. */}
+        {/* Voxel island stage: full-bleed canvas on cream, never black. */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[#f7f1e5]">
+          {!canvasReady ? (
+            <div className="absolute inset-x-0 top-[16%] mx-auto w-72 max-w-[82vw] lg:left-auto lg:right-[6%] lg:top-1/2 lg:mx-0 lg:w-[32rem] lg:-translate-y-1/2">
+              <AtlasIsland progress={progress} className="w-full" />
+            </div>
+          ) : null}
+          <React.Suspense fallback={null}>
+            <IslandCanvas inView={inView} onReady={() => setCanvasReady(true)} />
+          </React.Suspense>
+        </div>
+        {/* Readability wash: cream rising from the bottom on mobile,
+            from the left on desktop, so panels sit on paper. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#f7f1e5] via-[#f7f1e5]/88 to-transparent lg:hidden" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-[58%] bg-gradient-to-r from-[#f7f1e5] via-[#f7f1e5]/72 to-transparent lg:block" />
+        {/* Soft tint that crossfades per chapter (desktop only). */}
         {CHAPTER_TINTS.map((tint, i) => (
           <div
             key={i}
@@ -126,14 +154,9 @@ function StoryInteractive() {
           ))}
         </div>
 
-        <div aria-hidden="true" className="relative z-10 mx-auto -mb-4 mt-20 w-72 max-w-[82vw] shrink-0 sm:w-80 lg:hidden">
-          <div className="island-bob">
-            <AtlasIsland progress={progress} className="w-full" />
-          </div>
-        </div>
-        <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-start bg-[#f7f1e5] px-5 pb-16 pt-2 sm:px-8 lg:items-center lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-20">
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-end px-5 pb-16 pt-24 sm:px-8 lg:items-center lg:grid-cols-[0.95fr_1.05fr] lg:gap-12 lg:pb-20">
           {/* Chapter panels */}
-          <div className="relative min-h-[26rem] sm:min-h-[28rem] lg:min-h-[30rem]">
+          <div className="relative min-h-[23rem] sm:min-h-[25rem] lg:min-h-[30rem]">
             {chapters.map((ch, i) => {
               const d = progress * count - i;
               const opacity = clamp01(1 - Math.abs(d) * 1.15);
@@ -143,7 +166,7 @@ function StoryInteractive() {
                   key={ch.id}
                   id={`chapter-${ch.id}`}
                   aria-hidden={!isActive}
-                  className="absolute inset-0 flex flex-col justify-start pt-3 lg:justify-center lg:pt-0"
+                  className="absolute inset-0 flex flex-col justify-end lg:justify-center"
                   style={{
                     opacity,
                     transform: `translateY(${(-d * 44).toFixed(1)}px)`,
@@ -256,27 +279,8 @@ function StoryInteractive() {
             })}
           </div>
 
-          {/* Growing island visual — flat SVG, cream stage, no canvas. */}
-          <div aria-hidden="true" className="relative hidden items-center justify-center lg:flex">
-            <div
-              className="absolute rounded-full border border-dashed border-blossom-400/40 transition-transform duration-300"
-              style={{
-                width: 460,
-                height: 460,
-                transform: `scale(${(0.78 + progress * 0.3).toFixed(3)})`,
-              }}
-            />
-            <div
-              className="relative transition-transform duration-300"
-              style={{
-                transform: `translate(${(-par.x * 18).toFixed(1)}px, ${(-progress * 26 - par.y * 14).toFixed(1)}px) scale(${(0.86 + progress * 0.26).toFixed(3)})`,
-              }}
-            >
-              <div className="island-bob">
-                <AtlasIsland progress={progress} className="w-[32rem] max-w-full" />
-              </div>
-            </div>
-            <p className="atlas-eyebrow absolute -bottom-4 left-1/2 w-max -translate-x-1/2 text-lg">
+          <div aria-hidden="true" className="relative hidden lg:block">
+            <p className="atlas-eyebrow absolute bottom-2 right-10 text-lg">
               {chapters[active].annotation}
             </p>
           </div>

@@ -154,12 +154,15 @@ export default function IslandCanvas({
       camera={{ fov: isMobile ? 48 : 38, near: 0.1, far: 260, position: [3.1, 2.7, 3.6] }}
       gl={{
         antialias: !isSoftwareGl && tier === "high",
+        alpha: false,
         powerPreference: "high-performance",
-        preserveDrawingBuffer: true,
+        preserveDrawingBuffer: tier !== "low",
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.0,
       }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, scene }) => {
+        gl.setClearColor("#f7f1e5", 1);
+        scene.background = new THREE.Color("#f7f1e5");
         gl.domElement.addEventListener(
           "webglcontextlost",
           (e) => {

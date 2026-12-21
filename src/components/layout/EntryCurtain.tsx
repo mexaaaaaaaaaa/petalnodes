@@ -52,11 +52,11 @@ export function EntryCurtain() {
         raf = requestAnimationFrame(tick);
       } else {
         timers.push(window.setTimeout(() => setPhase("opening"), 220));
-        timers.push(window.setTimeout(() => setPhase("done"), 820));
+        timers.push(window.setTimeout(() => setPhase("done"), 1250));
       }
     };
     raf = requestAnimationFrame(tick);
-    timers.push(window.setTimeout(() => setPhase("done"), 2800));
+    timers.push(window.setTimeout(() => setPhase("done"), 3200));
 
     try {
       window.sessionStorage.setItem(SESSION_KEY, "1");

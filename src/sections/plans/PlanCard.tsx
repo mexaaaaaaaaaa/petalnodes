@@ -8,12 +8,7 @@ import {
   type Plan,
   type PlanId,
 } from "@/content";
-import {
-  RoughBox,
-  Stamp,
-  StickerButton,
-  WashiTape,
-} from "@/components/sketch";
+import { Stamp, StickerButton } from "@/components/sketch";
 import { cn } from "@/lib/utils";
 
 function PlanGrowthIllustration({ planId }: { planId: PlanId }) {
@@ -101,16 +96,6 @@ function PlanGrowthIllustration({ planId }: { planId: PlanId }) {
   );
 }
 
-const PLAN_SEEDS: Record<PlanId, number> = {
-  seed: 101,
-  sprout: 102,
-  sapling: 103,
-  blossom: 104,
-  grove: 105,
-  orchard: 106,
-  sakura: 107,
-};
-
 export interface PlanCardProps {
   plan: Plan;
   variant?: "compact" | "full";
@@ -123,26 +108,37 @@ export function PlanCard({
   variant = "compact",
   className,
 }: PlanCardProps) {
+  const cardRef = React.useRef<HTMLElement | null>(null);
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setOpen(true); return; }
+    const io = new IntersectionObserver(
+      (entries) => { if (entries[0]?.isIntersecting) { setOpen(true); io.disconnect(); } },
+      { threshold: 0.18 },
+    );
+    io.observe(el);
+    const fallback = window.setTimeout(() => setOpen(true), 2500);
+    return () => { io.disconnect(); window.clearTimeout(fallback); };
+  }, []);
   const priceIsTodo = isTodo(plan.priceMonthly);
   const urlIsTodo = isTodo(plan.paymenterUrl);
 
   return (
     <article
+      ref={cardRef}
       data-plan-id={plan.id}
       className={cn(
-        "hanging-tag relative flex flex-col pt-4",
+        "hanging-scroll relative flex flex-col px-1 pt-9",
+        open && "is-open",
+        plan.ourPick && "is-pick",
         className,
       )}
     >
-      <span className="tag-string" aria-hidden="true" />
-      <span className="tag-hole" aria-hidden="true" />
-      <div className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 z-20">
-        <WashiTape
-          rotation={plan.ourPick ? -2 : 4}
-          length={plan.ourPick ? 96 : 80}
-          color={plan.ourPick ? "#FF8FAB" : "#FFC9D6"}
-        />
-      </div>
+      {/* hanging cord + gold strap + top rod */}
+      <span className="scroll-cord" aria-hidden="true" />
+      <span className="scroll-strap" aria-hidden="true" />
+      <span className="scroll-rod scroll-rod--top" aria-hidden="true" />
 
       {plan.ourPick && (
         <div className="absolute -top-4 right-3 z-30">
@@ -155,16 +151,8 @@ export function PlanCard({
         </div>
       )}
 
-      <RoughBox
-        seed={PLAN_SEEDS[plan.id]}
-        bgClassName={plan.ourPick ? "bg-paper" : "bg-paper-shade"}
-        padding="p-6 pt-7"
-        strokeWidth={plan.ourPick ? 2.4 : 1.9}
-        className={cn(
-          "flex-1 flex flex-col shadow-[4px_5px_0_var(--color-ink)]",
-          plan.ourPick && "ring-2 ring-blossom-400/50 ring-offset-4 ring-offset-paper",
-        )}
-      >
+      <div className={cn("scroll-paper flex flex-1 flex-col px-6 pb-7 pt-6", plan.ourPick && "scroll-paper--pick")}>
+        <span className="scroll-perf" aria-hidden="true" />
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="font-display-tight text-2xl text-ink">{plan.name}</h3>
@@ -246,7 +234,8 @@ export function PlanCard({
             </p>
           )}
         </div>
-      </RoughBox>
+      </div>
+      <span className="scroll-rod scroll-rod--bottom" aria-hidden="true" />
     </article>
   );
 }
